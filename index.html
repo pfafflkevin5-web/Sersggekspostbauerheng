@@ -3,236 +3,445 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sersggekspostbauer – Snake</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sersggekspostbauer</title>
+
 <style>
+* { box-sizing: border-box; }
+
 body {
-  margin:0;
-  background:#151923;
-  color:white;
-  font-family:Arial,sans-serif;
-  text-align:center;
+  margin: 0;
+  background: #10131d;
+  color: white;
+  font-family: Arial, sans-serif;
 }
-h1 { color:#38d879; }
-.card {
-  background:#242e40;
-  border-radius:15px;
-  padding:15px;
-  margin:15px auto;
-  max-width:430px;
+
+header {
+  background: #20283a;
+  padding: 22px;
+  text-align: center;
 }
-canvas {
-  width:min(90vw,360px);
-  height:min(90vw,360px);
-  background:#080d16;
-  border:3px solid #536078;
-  border-radius:10px;
+
+header h1 { margin: 0 0 12px; }
+
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  background: #171d2b;
 }
+
+button, input {
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
 button {
-  background:#3478ed;
-  color:white;
-  border:0;
-  border-radius:10px;
-  padding:14px 20px;
-  margin:5px;
-  font-size:18px;
+  background: #536dfe;
+  color: white;
+  cursor: pointer;
 }
-.controls button {
-  width:65px;
-  height:55px;
+
+button:hover { background: #7185ff; }
+
+input {
+  background: #fff;
+  color: #111;
+  width: min(100%, 400px);
 }
-#score { font-size:28px; color:#38d879; }
-#leaderboard p {
-  background:#303d53;
-  padding:10px;
-  border-radius:8px;
+
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 18px;
 }
+
+section {
+  display: none;
+  background: #20283a;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 12px;
+  text-align: center;
+}
+
+section.active { display: block; }
+
+.game {
+  background: #111827;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 15px;
+}
+
+canvas {
+  background: black;
+  max-width: 100%;
+  border: 3px solid #536dfe;
+  border-radius: 5px;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, 85px);
+  justify-content: center;
+  gap: 7px;
+  margin: 20px auto;
+}
+
+.cell {
+  width: 85px;
+  height: 85px;
+  font-size: 35px;
+  background: #38445d;
+}
+
+#score {
+  font-size: 35px;
+  color: #75ff9b;
+}
+
+a { color: #91a5ff; }
 </style>
 </head>
+
 <body>
 
-<h1>🐍 Sersggekspostbauer Snake</h1>
+<header>
+  <h1>🌐 Sersggekspostbauer</h1>
+  <p>Dein Browser und deine Spielewelt</p>
+  <input id="search" placeholder="Google oder Webseite suchen...">
+  <button onclick="searchWeb()">Suchen</button>
+  <button onclick="openWebsite()">Webseite öffnen</button>
+</header>
 
-<div class="card">
-  <h2>Punkte</h2>
+<nav>
+  <button onclick="showPage('home')">Startseite</button>
+  <button onclick="showPage('videos')">Videos</button>
+  <button onclick="showPage('games')">Spiele</button>
+  <button onclick="showPage('snake')">Snake</button>
+  <button onclick="showPage('tic')">Tic-Tac-Toe</button>
+  <button onclick="showPage('clicker')">Klick-Spiel</button>
+</nav>
+
+<main>
+
+<section id="home" class="active">
+  <h2>Willkommen!</h2>
+  <p>Willkommen auf deinem eigenen Browser.</p>
+  <h3>Beliebte Webseiten</h3>
+  <p>
+    <button onclick="visit('https://www.youtube.com')">YouTube</button>
+    <button onclick="visit('https://www.roblox.com')">Roblox</button>
+    <button onclick="visit('https://www.minecraft.net')">Minecraft</button>
+    <button onclick="visit('https://www.google.com')">Google</button>
+  </p>
+</section>
+
+<section id="videos">
+  <h2>🎬 Gleggmire Videos</h2>
+  <p>Suche nach Gleggmire-Videos auf YouTube.</p>
+  <button onclick="visit('https://www.youtube.com/results?search_query=Gleggmire')">
+    Gleggmire Videos ansehen
+  </button>
+</section>
+
+<section id="games">
+  <h2>🎮 Spiele</h2>
+  <p>Wähle ein Spiel aus:</p>
+  <button onclick="showPage('snake')">🐍 Snake</button>
+  <button onclick="showPage('tic')">⭕ Tic-Tac-Toe</button>
+  <button onclick="showPage('clicker')">🖱️ Klick-Spiel</button>
+  <p>Weitere Spiele:</p>
+  <button onclick="visit('https://www.crazygames.com')">CrazyGames</button>
+  <button onclick="visit('https://www.roblox.com')">Roblox</button>
+  <button onclick="visit('https://www.minecraft.net')">Minecraft</button>
+</section>
+
+<section id="snake">
+  <h2>🐍 Snake</h2>
+  <p>Punkte: <span id="snakeScore">0</span></p>
+  <canvas id="canvas" width="400" height="400"></canvas>
+  <p>
+    <button onclick="startSnake()">Start / Neustart</button>
+    <button onclick="changeDirection('up')">⬆️</button>
+  </p>
+  <p>
+    <button onclick="changeDirection('left')">⬅️</button>
+    <button onclick="changeDirection('down')">⬇️</button>
+    <button onclick="changeDirection('right')">➡️</button>
+  </p>
+  <p>Steuerung: Pfeiltasten oder WASD.</p>
+
+  <div class="game">
+    <h3>🏆 Deine Rangliste</h3>
+    <ol id="leaderboard"></ol>
+    <p>Die Rangliste wird auf diesem Gerät gespeichert.</p>
+  </div>
+</section>
+
+<section id="tic">
+  <h2>⭕ Tic-Tac-Toe</h2>
+  <p id="ticStatus">Spieler X ist dran.</p>
+  <div id="board"></div>
+  <button onclick="resetTic()">Neues Spiel</button>
+</section>
+
+<section id="clicker">
+  <h2>🖱️ Klick-Spiel</h2>
+  <p>Klicke so oft du kannst!</p>
   <div id="score">0</div>
-  <canvas id="game" width="360" height="360"></canvas>
+  <button onclick="addPoint()">KLICK!</button>
+  <p>
+    <button onclick="resetClicker()">Punkte zurücksetzen</button>
+  </p>
+</section>
 
-  <p id="status">Drücke Start!</p>
-  <button onclick="startGame()">▶ Start / Neustart</button>
-</div>
-
-<div class="card controls">
-  <h2>Steuerung</h2>
-  <button onclick="direction(0,-1)">⬆️</button><br>
-  <button onclick="direction(-1,0)">⬅️</button>
-  <button onclick="direction(0,1)">⬇️</button>
-  <button onclick="direction(1,0)">➡️</button>
-</div>
-
-<div class="card">
-  <h2>🏆 Rangliste</h2>
-  <div id="leaderboard"></div>
-  <button onclick="clearScores()">Rangliste löschen</button>
-</div>
+</main>
 
 <script>
-const canvas = document.getElementById("game");
+// Navigation
+function showPage(id) {
+  document.querySelectorAll("main section").forEach(s => {
+    s.classList.remove("active");
+  });
+  document.getElementById(id).classList.add("active");
+}
+
+// Google Suche
+function searchWeb() {
+  let q = document.getElementById("search").value.trim();
+  if (!q) return;
+  visit("https://www.google.com/search?q=" + encodeURIComponent(q));
+}
+
+// Webseite öffnen
+function openWebsite() {
+  let address = document.getElementById("search").value.trim();
+  if (!address) return;
+
+  if (!/^https?:\/\//i.test(address)) {
+    address = "https://" + address;
+  }
+
+  visit(address);
+}
+
+function visit(url) {
+  window.open(url, "_blank", "noopener");
+}
+
+// SNAKE
+const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
-const size = 18;
 
-let snake, food, dx, dy, points;
-let timer = null;
+const size = 20;
+let snake, food, direction, nextDirection, points, snakeTimer;
 let running = false;
-let saved = false;
 
-function startGame() {
-  clearInterval(timer);
-
-  snake = [{x:180,y:180}];
-  food = randomFood();
-  dx = size;
-  dy = 0;
+function startSnake() {
+  clearInterval(snakeTimer);
+  snake = [{x: 10, y: 10}];
+  food = {x: 5, y: 5};
+  direction = "right";
+  nextDirection = "right";
   points = 0;
   running = true;
-  saved = false;
-
-  document.getElementById("score").textContent = 0;
-  document.getElementById("status").textContent = "Viel Glück!";
-  draw();
-
-  timer = setInterval(move, 85);
+  document.getElementById("snakeScore").textContent = points;
+  drawSnake();
+  snakeTimer = setInterval(moveSnake, 85);
 }
 
-function randomFood() {
-  return {
-    x: Math.floor(Math.random()*20)*size,
-    y: Math.floor(Math.random()*20)*size
+function changeDirection(d) {
+  const opposite = {
+    up: "down",
+    down: "up",
+    left: "right",
+    right: "left"
   };
+
+  if (opposite[d] !== direction) nextDirection = d;
 }
 
-function direction(x,y) {
+document.addEventListener("keydown", e => {
+  const keys = {
+    ArrowUp: "up",
+    ArrowDown: "down",
+    ArrowLeft: "left",
+    ArrowRight: "right",
+    w: "up", W: "up",
+    s: "down", S: "down",
+    a: "left", A: "left",
+    d: "right", D: "right"
+  };
+
+  if (keys[e.key]) {
+    e.preventDefault();
+    changeDirection(keys[e.key]);
+  }
+});
+
+function moveSnake() {
   if (!running) return;
-  if (x === -Math.sign(dx) && y === -Math.sign(dy)) return;
-  dx = x * size;
-  dy = y * size;
-}
 
-function move() {
-  let head = {
-    x: snake[0].x + dx,
-    y: snake[0].y + dy
-  };
+  direction = nextDirection;
+  let head = {...snake[0]};
 
-  let eating = head.x === food.x && head.y === food.y;
+  if (direction === "up") head.y--;
+  if (direction === "down") head.y++;
+  if (direction === "left") head.x--;
+  if (direction === "right") head.x++;
 
   if (
-    head.x < 0 || head.x >= 360 ||
-    head.y < 0 || head.y >= 360 ||
-    snake.slice(0, eating ? undefined : -1)
-      .some(p => p.x === head.x && p.y === head.y)
+    head.x < 0 || head.x >= 20 ||
+    head.y < 0 || head.y >= 20 ||
+    snake.some(part => part.x === head.x && part.y === head.y)
   ) {
-    gameOver();
+    endSnake();
     return;
   }
 
   snake.unshift(head);
 
-  if (eating) {
+  if (head.x === food.x && head.y === food.y) {
     points++;
-    document.getElementById("score").textContent = points;
-    food = randomFood();
+    document.getElementById("snakeScore").textContent = points;
+    placeFood();
   } else {
     snake.pop();
   }
 
-  draw();
+  drawSnake();
 }
 
-function draw() {
-  ctx.fillStyle = "#080d16";
-  ctx.fillRect(0,0,360,360);
+function placeFood() {
+  do {
+    food = {
+      x: Math.floor(Math.random() * 20),
+      y: Math.floor(Math.random() * 20)
+    };
+  } while (snake.some(p => p.x === food.x && p.y === food.y));
+}
 
-  ctx.fillStyle = "#ffcc33";
-  ctx.fillRect(food.x,food.y,size-2,size-2);
+function drawSnake() {
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, 400, 400);
 
-  snake.forEach((p,i) => {
-    ctx.fillStyle = i === 0 ? "#70ff9d" : "#38d879";
-    ctx.fillRect(p.x,p.y,size-2,size-2);
+  ctx.fillStyle = "red";
+  ctx.fillRect(food.x * size, food.y * size, size, size);
+
+  ctx.fillStyle = "#50ff78";
+  snake.forEach(part => {
+    ctx.fillRect(part.x * size, part.y * size, size - 2, size - 2);
   });
 }
 
-function gameOver() {
-  clearInterval(timer);
+function endSnake() {
   running = false;
-
-  document.getElementById("status").textContent =
-    "Game Over! Du hast " + points + " Punkte.";
-
-  saveScore();
-}
-
-function saveScore() {
-  if (saved) return;
-  saved = true;
-
-  let name = prompt("Dein Spielername?") || "Spieler";
-  name = name.trim().slice(0,20) || "Spieler";
-
-  let scores = JSON.parse(
-    localStorage.getItem("snakeScores") || "[]"
-  );
-
-  scores.push({name:name, score:points});
-  scores.sort((a,b) => b.score - a.score);
-
-  scores = scores.slice(0,10);
-
-  localStorage.setItem("snakeScores",JSON.stringify(scores));
+  clearInterval(snakeTimer);
+  saveScore(points);
+  alert("Game Over! Deine Punkte: " + points);
   showLeaderboard();
 }
 
-function showLeaderboard() {
-  let scores = JSON.parse(
-    localStorage.getItem("snakeScores") || "[]"
-  );
+function saveScore(score) {
+  let scores = JSON.parse(localStorage.getItem("snakeScores") || "[]");
+  scores.push(score);
+  scores.sort((a, b) => b - a);
+  scores = scores.slice(0, 10);
+  localStorage.setItem("snakeScores", JSON.stringify(scores));
+}
 
-  let board = document.getElementById("leaderboard");
+function showLeaderboard() {
+  let scores = JSON.parse(localStorage.getItem("snakeScores") || "[]");
+  document.getElementById("leaderboard").innerHTML =
+    scores.length
+      ? scores.map(s => "<li>" + s + " Punkte</li>").join("")
+      : "<li>Noch keine Ergebnisse</li>";
+}
+
+// TIC TAC TOE
+let ticBoard = ["", "", "", "", "", "", "", "", ""];
+let currentPlayer = "X";
+let ticOver = false;
+
+function drawTic() {
+  const board = document.getElementById("board");
   board.innerHTML = "";
 
-  if (!scores.length) {
-    board.textContent = "Noch keine Ergebnisse!";
-    return;
-  }
-
-  scores.forEach((entry,i) => {
-    let p = document.createElement("p");
-    p.textContent =
-      ["🥇","🥈","🥉"][i] || (i+1)+".";
-    p.textContent += " " + entry.name +
-      " – " + entry.score + " Punkte";
-    board.appendChild(p);
+  ticBoard.forEach((value, i) => {
+    let b = document.createElement("button");
+    b.className = "cell";
+    b.textContent = value;
+    b.onclick = () => playTic(i);
+    board.appendChild(b);
   });
 }
 
-function clearScores() {
-  if (confirm("Rangliste wirklich löschen?")) {
-    localStorage.removeItem("snakeScores");
-    showLeaderboard();
+function playTic(i) {
+  if (ticBoard[i] || ticOver) return;
+
+  ticBoard[i] = currentPlayer;
+
+  let wins = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+  ];
+
+  let won = wins.some(line =>
+    line.every(n => ticBoard[n] === currentPlayer)
+  );
+
+  if (won) {
+    document.getElementById("ticStatus").textContent =
+      "Spieler " + currentPlayer + " hat gewonnen!";
+    ticOver = true;
+  } else if (ticBoard.every(v => v !== "")) {
+    document.getElementById("ticStatus").textContent = "Unentschieden!";
+    ticOver = true;
+  } else {
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    document.getElementById("ticStatus").textContent =
+      "Spieler " + currentPlayer + " ist dran.";
   }
+
+  drawTic();
 }
 
-document.addEventListener("keydown",e => {
-  if (e.key === "ArrowUp") direction(0,-1);
-  if (e.key === "ArrowDown") direction(0,1);
-  if (e.key === "ArrowLeft") direction(-1,0);
-  if (e.key === "ArrowRight") direction(1,0);
-});
+function resetTic() {
+  ticBoard = ["", "", "", "", "", "", "", "", ""];
+  currentPlayer = "X";
+  ticOver = false;
+  document.getElementById("ticStatus").textContent = "Spieler X ist dran.";
+  drawTic();
+}
 
+// CLICKER
+let clickScore = 0;
+
+function addPoint() {
+  clickScore++;
+  document.getElementById("score").textContent = clickScore;
+}
+
+function resetClicker() {
+  clickScore = 0;
+  document.getElementById("score").textContent = clickScore;
+}
+
+// Start
+drawTic();
 showLeaderboard();
+drawSnake();
 </script>
 
 </body>
 </html>
+
 
 
