@@ -8,17 +8,17 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}
-header{background:#202b40;text-align:center;padding:25px}
+header{background:#202b40;text-align:center;padding:24px}
 header h1{color:#55d6ff;margin:0}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;background:#202b40;padding:15px}
-button{background:#536dfe;color:white;border:0;border-radius:9px;padding:12px 15px;font-size:15px;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px;background:#202b40}
+button{background:#536dfe;color:white;border:0;border-radius:9px;padding:12px 16px;font-size:15px;cursor:pointer}
 button:hover{background:#4055d6}
 input{padding:11px;border-radius:7px;border:0;margin:5px;max-width:95%}
 main{max-width:900px;margin:auto;padding:18px}
 section{display:none;background:#202b40;padding:22px;margin:15px 0;border-radius:12px;text-align:center}
 section.active{display:block}
 h2{color:#55d6ff}
-canvas{background:#080d16;border:3px solid #536dfe;max-width:100%;height:auto}
+canvas{display:block;background:#080d16;border:3px solid #536dfe;max-width:100%;height:auto;margin:auto}
 .controls{display:grid;grid-template-columns:repeat(3,55px);gap:5px;justify-content:center;margin:15px auto}
 .controls button{height:45px;padding:5px}
 #board{display:grid;grid-template-columns:repeat(3,85px);gap:7px;justify-content:center}
@@ -44,9 +44,11 @@ footer{text-align:center;padding:20px;color:#aaa}
 </nav>
 
 <main>
+
 <section id="home" class="active">
 <h2>Willkommen!</h2>
 <p>Spiele Snake, Tic-Tac-Toe oder teste deine Klickgeschwindigkeit.</p>
+<h3>🎮 Viel Spaß!</h3>
 </section>
 
 <section id="snakePage">
@@ -54,7 +56,7 @@ footer{text-align:center;padding:20px;color:#aaa}
 <p>Punkte: <strong id="score">0</strong></p>
 <canvas id="snakeCanvas" width="400" height="400"></canvas>
 
-<!-- NUR EIN START/NEUSTART BUTTON -->
+<!-- Genau EIN Startbutton -->
 <p><button id="startSnakeButton">Start / Neustart</button></p>
 
 <div class="controls">
@@ -65,6 +67,7 @@ footer{text-align:center;padding:20px;color:#aaa}
 <button onclick="setDirection(0,1)">⬇️</button>
 <button onclick="setDirection(1,0)">➡️</button>
 </div>
+
 <p class="small">PC: Pfeiltasten oder WASD. iPad: Pfeile antippen.</p>
 <p id="snakeStatus">Drücke Start, um zu spielen.</p>
 </section>
@@ -102,9 +105,10 @@ footer{text-align:center;padding:20px;color:#aaa}
 
 <p id="authMessage"></p>
 <h3>Die 10 besten Spieler</h3>
-<ol id="leaderboard"><li>Wird geladen ...</li></ol>
-<p class="small">Jeder Account hat nur einen Eintrag. Es zählt nur der persönliche Rekord.</p>
+<ol id="leaderboard"><li>Firebase wird geladen ...</li></ol>
+<p class="small">Jeder Spieler erscheint nur einmal mit seinem besten Ergebnis.</p>
 </section>
+
 </main>
 
 <footer>Sersggekspostbauer © 2026</footer>
@@ -120,7 +124,8 @@ function showPage(id){
 const canvas=document.getElementById("snakeCanvas");
 const ctx=canvas.getContext("2d");
 const tile=20;
-let snake=[],food={x:5,y:5},dx=1,dy=0,score=0,running=false,timer=null;
+let snake=[],food={x:5,y:5},dx=1,dy=0;
+let score=0,running=false,timer=null;
 
 function makeFood(){
  food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};
@@ -133,7 +138,7 @@ function startSnake(){
  clearInterval(timer);
  snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];
  dx=1;dy=0;score=0;running=true;
- document.getElementById("score").textContent=score;
+ document.getElementById("score").textContent=0;
  document.getElementById("snakeStatus").textContent="Viel Glück!";
  makeFood();
  drawSnake();
@@ -202,7 +207,8 @@ document.addEventListener("keydown",e=>{
 drawSnake();
 
 // TIC TAC TOE
-let cells=Array(9).fill(""),player="X",ticOver=false;
+let cells=Array(9).fill("");
+let player="X",ticOver=false;
 
 function drawTic(){
  const board=document.getElementById("board");
@@ -269,7 +275,7 @@ import {
  collection,query,orderBy,limit,getDocs
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-// DEINE FIREBASE-DATEN HIER EINTRAGEN
+// DEINE ECHTEN FIREBASE-DATEN EINTRAGEN
 const firebaseConfig={
  apiKey:"DEIN_API_KEY",
  authDomain:"DEIN_PROJEKT.firebaseapp.com",
@@ -290,8 +296,12 @@ window.register=async()=>{
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
 
- if(username.length<2||username.length>20||password.length<6){
-  message.textContent="Benutzername: 2–20 Zeichen. Passwort: mindestens 6 Zeichen.";
+ if(username.length<2||username.length>20){
+  message.textContent="Benutzername muss 2 bis 20 Zeichen haben.";
+  return;
+ }
+ if(password.length<6){
+  message.textContent="Passwort muss mindestens 6 Zeichen haben.";
   return;
  }
 
@@ -331,42 +341,33 @@ onAuthStateChanged(auth,async user=>{
  window.loadLeaderboard();
 });
 
-// EINE FIRESTORE-DATEI PRO FIREBASE-ACCOUNT.
-// BESTSCORE WIRD NUR ERHÖHT, NIE ADDIERT.
+// EINE DATEI PRO ACCOUNT, NUR BESTWERT
 window.saveScore=async(score)=>{
  if(!currentUser||score<=0)return;
-
  try{
   const ref=doc(db,"snakeLeaderboard",currentUser.uid);
-
   await runTransaction(db,async transaction=>{
    const snap=await transaction.get(ref);
    if(!snap.exists())return;
-
    const best=snap.data().bestScore||0;
    if(score>best){
     transaction.update(ref,{bestScore:score});
    }
   });
-
   await window.loadLeaderboard();
- }catch(e){
-  console.error("Speichern fehlgeschlagen:",e);
- }
+ }catch(e){console.error("Speichern fehlgeschlagen:",e);}
 };
 
-// ALLE SPIELER AUS DER GEMEINSAMEN FIREBASE-DATENBANK
+// GLOBALE RANGLISTE AUS FIRESTORE
 window.loadLeaderboard=async()=>{
  const list=document.getElementById("leaderboard");
  list.innerHTML="<li>Wird geladen ...</li>";
-
  try{
   const q=query(
    collection(db,"snakeLeaderboard"),
    orderBy("bestScore","desc"),
    limit(10)
   );
-
   const result=await getDocs(q);
   list.innerHTML="";
 
@@ -382,10 +383,11 @@ window.loadLeaderboard=async()=>{
    list.appendChild(li);
   });
  }catch(e){
-  list.innerHTML="<li>Fehler! Firebase-Einstellungen und Regeln prüfen.</li>";
+  list.innerHTML="<li>Firebase-Fehler. Einstellungen und Regeln prüfen.</li>";
   console.error(e);
  }
 };
 </script>
+
 </body>
 </html>
