@@ -1,79 +1,93 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sersggekspostbauer</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}
-header{background:#202b40;text-align:center;padding:24px}
-header h1{color:#55d6ff;margin:0}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px;background:#202b40}
-button{background:#536dfe;color:white;border:0;border-radius:9px;padding:12px 16px;font-size:15px;cursor:pointer}
-button:hover{background:#4055d6}
-input{padding:11px;border-radius:7px;border:0;margin:5px;max-width:95%}
-main{max-width:900px;margin:auto;padding:18px}
+header{background:#202b40;text-align:center;padding:25px}
+header h1{color:#55d6ff;margin:0;font-size:30px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:15px;background:#182338;position:sticky;top:0;z-index:5}
+button,.navbtn{background:#536dfe;color:white;border:0;border-radius:9px;padding:12px 16px;font-size:15px;cursor:pointer}
+button:hover,.navbtn:hover{background:#4055d6}
+input{padding:13px;border-radius:8px;border:0;margin:5px;max-width:95%}
+main{max-width:950px;margin:auto;padding:18px}
 section{display:none;background:#202b40;padding:22px;margin:15px 0;border-radius:12px;text-align:center}
 section.active{display:block}
 h2{color:#55d6ff}
+.small{color:#bdc8dc;font-size:13px}
 canvas{display:block;background:#080d16;border:3px solid #536dfe;max-width:100%;height:auto;margin:auto}
 .controls{display:grid;grid-template-columns:repeat(3,55px);gap:5px;justify-content:center;margin:15px auto}
 .controls button{height:45px;padding:5px}
 #board{display:grid;grid-template-columns:repeat(3,85px);gap:7px;justify-content:center}
-.cell{height:85px;font-size:32px}
-#leaderboard{display:inline-block;text-align:left;line-height:1.8}
-.small{color:#c3cce0;font-size:13px}
+.cell{height:85px;font-size:32px;padding:0}
+.searchbox{display:flex;gap:8px;max-width:600px;margin:20px auto}
+.searchbox input{flex:1;min-width:0;margin:0}
+.searchbox button{white-space:nowrap}
+a{color:#55d6ff}
 footer{text-align:center;padding:20px;color:#aaa}
 </style>
 </head>
 <body>
 
 <header>
-<h1>Sersggekspostbauer</h1>
-<p>Willkommen auf meiner Website!</p>
+<h1>🌐 Sersggekspostbauer</h1>
+<p>Deine Website für Spiele, Suche und mehr!</p>
 </header>
 
 <nav>
-<button onclick="showPage('home')">Startseite</button>
-<button onclick="showPage('snakePage')">Snake</button>
-<button onclick="showPage('ticPage')">Tic-Tac-Toe</button>
-<button onclick="showPage('clickPage')">Klick-Spiel</button>
-<button onclick="showPage('rankPage')">Rangliste</button>
+<button onclick="showPage('home')">🏠 Startseite</button>
+<button onclick="showPage('googlePage')">🔎 Google</button>
+<button onclick="showPage('snakePage')">🐍 Snake</button>
+<button onclick="showPage('ticPage')">⭕ Tic-Tac-Toe</button>
+<button onclick="showPage('clickPage')">⚡ Klick-Spiel</button>
+<button onclick="showPage('rankPage')">🏆 Rangliste</button>
+<button onclick="showPage('youtubePage')">▶️ YouTube</button>
 </nav>
 
 <main>
 
 <section id="home" class="active">
-<h2>Willkommen!</h2>
-<p>Spiele Snake, Tic-Tac-Toe oder teste deine Klickgeschwindigkeit.</p>
-<h3>🎮 Viel Spaß!</h3>
+<h2>Willkommen auf meiner Website!</h2>
+<p>Hier kannst du Spiele spielen, Google benutzen und meinen YouTube-Kanal besuchen.</p>
+<div style="font-size:55px">🎮 🔎 🏆</div>
+<button onclick="showPage('googlePage')">Google öffnen</button>
+<button onclick="showPage('snakePage')">Snake spielen</button>
+</section>
+
+<section id="googlePage">
+<h2>🔎 Google-Suche</h2>
+<p>Was möchtest du suchen?</p>
+<form class="searchbox" action="https://www.google.com/search" method="GET" target="_blank">
+<input type="search" name="q" placeholder="Bei Google suchen ..." required>
+<button type="submit">Suchen</button>
+</form>
+<p class="small">Deine Suche wird in einem neuen Tab bei Google geöffnet.</p>
 </section>
 
 <section id="snakePage">
 <h2>🐍 Snake</h2>
 <p>Punkte: <strong id="score">0</strong></p>
 <canvas id="snakeCanvas" width="400" height="400"></canvas>
-
-<!-- Genau EIN Startbutton -->
-<p><button id="startSnakeButton">Start / Neustart</button></p>
-
+<p><button onclick="startSnake()">Start / Neustart</button></p>
 <div class="controls">
-<span></span>
-<button onclick="setDirection(0,-1)">⬆️</button>
-<span></span>
+<span></span><button onclick="setDirection(0,-1)">⬆️</button><span></span>
 <button onclick="setDirection(-1,0)">⬅️</button>
 <button onclick="setDirection(0,1)">⬇️</button>
 <button onclick="setDirection(1,0)">➡️</button>
 </div>
-
-<p class="small">PC: Pfeiltasten oder WASD. iPad: Pfeile antippen.</p>
+<p class="small">PC: WASD oder Pfeiltasten. Handy: Pfeile antippen.</p>
 <p id="snakeStatus">Drücke Start, um zu spielen.</p>
 </section>
 
 <section id="ticPage">
 <h2>⭕ Tic-Tac-Toe</h2>
+<p>Wähle deinen Spielmodus:</p>
+<button onclick="setTicMode('1v1')">👥 1 gegen 1</button>
+<button onclick="setTicMode('bot')">🤖 Gegen Bot</button>
+<p id="ticModeLabel">Modus: 1 gegen 1</p>
 <p id="ticStatus">Spieler X ist dran.</p>
 <div id="board"></div>
 <p><button onclick="resetTic()">Neues Spiel</button></p>
@@ -87,37 +101,34 @@ footer{text-align:center;padding:20px;color:#aaa}
 </section>
 
 <section id="rankPage">
-<h2>🏆 Globale Snake-Rangliste</h2>
+<h2>🏆 Rangliste</h2>
+<p>Deine persönlichen Snake-Punkte:</p>
+<p><strong id="personalBest">0</strong></p>
+<h3>Top-Spieler auf diesem Gerät</h3>
+<ol id="localLeaderboard"></ol>
+<p class="small">Diese Rangliste wird lokal in deinem Browser gespeichert. Für eine gemeinsame Rangliste für alle Besucher brauchst du eine Datenbank wie Firebase.</p>
+</section>
 
-<div id="authArea">
-<p>Registriere dich oder melde dich an.</p>
-<input id="username" placeholder="Benutzername" maxlength="20"><br>
-<input id="email" type="email" placeholder="E-Mail"><br>
-<input id="password" type="password" placeholder="Passwort"><br>
-<button onclick="register()">Registrieren</button>
-<button onclick="login()">Anmelden</button>
-</div>
-
-<div id="userArea" style="display:none">
-<p>Angemeldet als: <strong id="currentUser"></strong></p>
-<button onclick="logout()">Abmelden</button>
-</div>
-
-<p id="authMessage"></p>
-<h3>Die 10 besten Spieler</h3>
-<ol id="leaderboard"><li>Firebase wird geladen ...</li></ol>
-<p class="small">Jeder Spieler erscheint nur einmal mit seinem besten Ergebnis.</p>
+<section id="youtubePage">
+<h2>▶️ Mein YouTube-Kanal</h2>
+<div style="font-size:60px">▶️</div>
+<h3>Gleggmire</h3>
+<p>Schau auf meinem YouTube-Kanal vorbei!</p>
+<a href="https://www.youtube.com/@gleggmire" target="_blank" rel="noopener noreferrer">
+<button>Meinen YouTube-Kanal öffnen</button>
+</a>
 </section>
 
 </main>
 
-<footer>Sersggekspostbauer © 2026</footer>
+<footer>
+Sersggekspostbauer © 2026
+</footer>
 
 <script>
 function showPage(id){
  document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
  document.getElementById(id).classList.add("active");
- if(id==="rankPage" && window.loadLeaderboard) window.loadLeaderboard();
 }
 
 // SNAKE
@@ -145,8 +156,6 @@ function startSnake(){
  timer=setInterval(moveSnake,120);
 }
 
-document.getElementById("startSnakeButton").addEventListener("click",startSnake);
-
 function setDirection(x,y){
  if(!running)return;
  if(x===-dx&&y===-dy)return;
@@ -159,7 +168,7 @@ function moveSnake(){
  const body=eats?snake:snake.slice(0,-1);
 
  if(head.x<0||head.x>=20||head.y<0||head.y>=20||
-    body.some(p=>p.x===head.x&&p.y===head.y)){
+ body.some(p=>p.x===head.x&&p.y===head.y)){
   endSnake();return;
  }
 
@@ -169,7 +178,6 @@ function moveSnake(){
   document.getElementById("score").textContent=score;
   makeFood();
  }else snake.pop();
-
  drawSnake();
 }
 
@@ -188,18 +196,18 @@ function endSnake(){
  running=false;
  clearInterval(timer);
  document.getElementById("snakeStatus").textContent="Game Over! Du hast "+score+" Punkte.";
- if(window.saveScore) window.saveScore(score);
+ saveSnakeScore(score);
 }
 
 document.addEventListener("keydown",e=>{
  const keys={
-  arrowup:[0,-1],w:[0,-1],
-  arrowdown:[0,1],s:[0,1],
-  arrowleft:[-1,0],a:[-1,0],
-  arrowright:[1,0],d:[1,0]
+  ArrowUp:[0,-1],KeyW:[0,-1],
+  ArrowDown:[0,1],KeyS:[0,1],
+  ArrowLeft:[-1,0],KeyA:[-1,0],
+  ArrowRight:[1,0],KeyD:[1,0]
  };
- const direction=keys[e.key.toLowerCase()];
- if(direction){
+ const direction=keys[e.code];
+ if(direction&&document.getElementById("snakePage").classList.contains("active")){
   e.preventDefault();
   setDirection(...direction);
  }
@@ -208,43 +216,112 @@ drawSnake();
 
 // TIC TAC TOE
 let cells=Array(9).fill("");
-let player="X",ticOver=false;
+let player="X",ticOver=false,ticMode="1v1",botThinking=false;
+const wins=[
+ [0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]
+];
+
+function winner(board){
+ for(const line of wins){
+  if(board[line[0]]&&board[line[0]]===board[line[1]]&&board[line[1]]===board[line[2]])
+   return board[line[0]];
+ }
+ return board.every(Boolean)?"draw":null;
+}
 
 function drawTic(){
  const board=document.getElementById("board");
  board.innerHTML="";
- cells.forEach((value,i)=>{
+ cells.forEach((v,i)=>{
   const b=document.createElement("button");
   b.className="cell";
-  b.textContent=value;
+  b.textContent=v;
+  b.disabled=!!v||ticOver||botThinking||(ticMode==="bot"&&player==="O");
   b.onclick=()=>ticMove(i);
   board.appendChild(b);
  });
 }
 
-function ticMove(i){
- if(cells[i]||ticOver)return;
- cells[i]=player;
- const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
- const won=wins.some(line=>line.every(n=>cells[n]===player));
+function setTicMode(mode){
+ ticMode=mode;
+ document.getElementById("ticModeLabel").textContent=
+ mode==="bot"?"Modus: Gegen Bot":"Modus: 1 gegen 1";
+ resetTic();
+}
 
- if(won){
-  document.getElementById("ticStatus").textContent="Spieler "+player+" hat gewonnen!";
-  ticOver=true;
- }else if(cells.every(Boolean)){
-  document.getElementById("ticStatus").textContent="Unentschieden!";
-  ticOver=true;
+function checkTic(){
+ const result=winner(cells);
+ if(!result)return false;
+ ticOver=true;
+ document.getElementById("ticStatus").textContent=
+ result==="draw"?"Unentschieden!":
+ (ticMode==="bot"?(result==="X"?"Du hast gewonnen! 🎉":"Der Bot hat gewonnen! 🤖"):
+ "Spieler "+result+" hat gewonnen!");
+ drawTic();
+ return true;
+}
+
+function ticMove(i){
+ if(cells[i]||ticOver||botThinking)return;
+ if(ticMode==="bot"&&player!=="X")return;
+ cells[i]=player;
+ if(checkTic())return;
+ player=player==="X"?"O":"X";
+ if(ticMode==="bot"){
+  botThinking=true;
+  document.getElementById("ticStatus").textContent="Bot überlegt ...";
+  drawTic();
+  setTimeout(makeBotMove,350);
  }else{
-  player=player==="X"?"O":"X";
   document.getElementById("ticStatus").textContent="Spieler "+player+" ist dran.";
+  drawTic();
+ }
+}
+
+function minimax(board,maximizing,depth){
+ const result=winner(board);
+ if(result==="O")return 10-depth;
+ if(result==="X")return depth-10;
+ if(result==="draw")return 0;
+ let best=maximizing?-Infinity:Infinity;
+ for(let i=0;i<9;i++){
+  if(!board[i]){
+   board[i]=maximizing?"O":"X";
+   const value=minimax(board,!maximizing,depth+1);
+   board[i]="";
+   best=maximizing?Math.max(best,value):Math.min(best,value);
+  }
+ }
+ return best;
+}
+
+function makeBotMove(){
+ if(ticOver||ticMode!=="bot"){botThinking=false;return;}
+ let best=-Infinity,move=-1;
+ for(let i=0;i<9;i++){
+  if(!cells[i]){
+   cells[i]="O";
+   const value=minimax(cells,false,0);
+   cells[i]="";
+   if(value>best){best=value;move=i;}
+  }
+ }
+ if(move!==-1)cells[move]="O";
+ botThinking=false;
+ if(!checkTic()){
+  player="X";
+  document.getElementById("ticStatus").textContent="Du bist dran (X).";
  }
  drawTic();
 }
 
 function resetTic(){
  cells=Array(9).fill("");
- player="X";ticOver=false;
- document.getElementById("ticStatus").textContent="Spieler X ist dran.";
+ player="X";ticOver=false;botThinking=false;
+ document.getElementById("ticStatus").textContent=
+ ticMode==="bot"?"Du bist dran (X).":"Spieler X ist dran.";
  drawTic();
 }
 drawTic();
@@ -259,134 +336,33 @@ function resetClick(){
  clickScore=0;
  document.getElementById("clickScore").textContent=0;
 }
-</script>
 
-<script type="module">
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+// LOKALE RANGLISTE
+function saveSnakeScore(score){
+ let scores=JSON.parse(localStorage.getItem("snakeScores")||"[]");
+ scores.push(score);
+ scores.sort((a,b)=>b-a);
+ scores=scores.slice(0,10);
+ localStorage.setItem("snakeScores",JSON.stringify(scores));
+ updateLeaderboard();
+}
 
-import {
- getAuth,createUserWithEmailAndPassword,
- signInWithEmailAndPassword,signOut,onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-import {
- getFirestore,doc,setDoc,getDoc,runTransaction,
- collection,query,orderBy,limit,getDocs
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-// DEINE ECHTEN FIREBASE-DATEN EINTRAGEN
-const firebaseConfig={
- apiKey:"DEIN_API_KEY",
- authDomain:"DEIN_PROJEKT.firebaseapp.com",
- projectId:"DEIN_PROJEKT",
- storageBucket:"DEIN_PROJEKT.firebasestorage.app",
- messagingSenderId:"DEINE_SENDER_ID",
- appId:"DEINE_APP_ID"
-};
-
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-let currentUser=null;
-const message=document.getElementById("authMessage");
-
-window.register=async()=>{
- const username=document.getElementById("username").value.trim();
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
-
- if(username.length<2||username.length>20){
-  message.textContent="Benutzername muss 2 bis 20 Zeichen haben.";
+function updateLeaderboard(){
+ const scores=JSON.parse(localStorage.getItem("snakeScores")||"[]");
+ document.getElementById("personalBest").textContent=scores[0]||0;
+ const list=document.getElementById("localLeaderboard");
+ list.innerHTML="";
+ if(scores.length===0){
+  list.innerHTML="<li>Noch keine Ergebnisse.</li>";
   return;
  }
- if(password.length<6){
-  message.textContent="Passwort muss mindestens 6 Zeichen haben.";
-  return;
- }
-
- try{
-  const result=await createUserWithEmailAndPassword(auth,email,password);
-  await setDoc(doc(db,"snakeLeaderboard",result.user.uid),{
-   username:username,
-   bestScore:0
-  });
-  message.textContent="Registrierung erfolgreich!";
- }catch(e){message.textContent="Fehler: "+e.message;}
-};
-
-window.login=async()=>{
- try{
-  await signInWithEmailAndPassword(
-   auth,
-   document.getElementById("email").value.trim(),
-   document.getElementById("password").value
-  );
-  message.textContent="Angemeldet!";
- }catch(e){message.textContent="Login-Fehler: "+e.message;}
-};
-
-window.logout=()=>signOut(auth);
-
-onAuthStateChanged(auth,async user=>{
- currentUser=user;
- document.getElementById("authArea").style.display=user?"none":"block";
- document.getElementById("userArea").style.display=user?"block":"none";
-
- if(user){
-  const snap=await getDoc(doc(db,"snakeLeaderboard",user.uid));
-  document.getElementById("currentUser").textContent=
-   snap.exists()?snap.data().username:"Spieler";
- }
- window.loadLeaderboard();
-});
-
-// EINE DATEI PRO ACCOUNT, NUR BESTWERT
-window.saveScore=async(score)=>{
- if(!currentUser||score<=0)return;
- try{
-  const ref=doc(db,"snakeLeaderboard",currentUser.uid);
-  await runTransaction(db,async transaction=>{
-   const snap=await transaction.get(ref);
-   if(!snap.exists())return;
-   const best=snap.data().bestScore||0;
-   if(score>best){
-    transaction.update(ref,{bestScore:score});
-   }
-  });
-  await window.loadLeaderboard();
- }catch(e){console.error("Speichern fehlgeschlagen:",e);}
-};
-
-// GLOBALE RANGLISTE AUS FIRESTORE
-window.loadLeaderboard=async()=>{
- const list=document.getElementById("leaderboard");
- list.innerHTML="<li>Wird geladen ...</li>";
- try{
-  const q=query(
-   collection(db,"snakeLeaderboard"),
-   orderBy("bestScore","desc"),
-   limit(10)
-  );
-  const result=await getDocs(q);
-  list.innerHTML="";
-
-  if(result.empty){
-   list.innerHTML="<li>Noch keine Spieler registriert.</li>";
-   return;
-  }
-
-  result.forEach((player,index)=>{
-   const data=player.data();
-   const li=document.createElement("li");
-   li.textContent=(index+1)+". "+data.username+" – "+data.bestScore+" Punkte";
-   list.appendChild(li);
-  });
- }catch(e){
-  list.innerHTML="<li>Firebase-Fehler. Einstellungen und Regeln prüfen.</li>";
-  console.error(e);
- }
-};
+ scores.forEach(score=>{
+  const li=document.createElement("li");
+  li.textContent=score+" Punkte";
+  list.appendChild(li);
+ });
+}
+updateLeaderboard();
 </script>
 
 </body>
