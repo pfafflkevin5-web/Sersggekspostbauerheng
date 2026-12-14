@@ -4,418 +4,235 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sersggekspostbauer</title>
-
+<title>Sersggekspostbauer – Snake</title>
 <style>
-* { box-sizing:border-box; }
-
 body {
   margin:0;
   background:#151923;
   color:white;
   font-family:Arial,sans-serif;
+  text-align:center;
 }
-
-header {
-  background:#101522;
-  padding:20px;
-  font-size:24px;
-  font-weight:bold;
+h1 { color:#38d879; }
+.card {
+  background:#242e40;
+  border-radius:15px;
+  padding:15px;
+  margin:15px auto;
+  max-width:430px;
 }
-
-nav {
-  display:flex;
-  gap:8px;
-  padding:12px;
-  background:#202a3b;
-  flex-wrap:wrap;
+canvas {
+  width:min(90vw,360px);
+  height:min(90vw,360px);
+  background:#080d16;
+  border:3px solid #536078;
+  border-radius:10px;
 }
-
 button {
   background:#3478ed;
   color:white;
   border:0;
-  padding:12px 18px;
-  border-radius:9px;
-  cursor:pointer;
-  font-size:15px;
-}
-
-button:hover { background:#205ac0; }
-
-nav button { flex:1; }
-
-main {
-  max-width:900px;
-  margin:auto;
-  padding:20px;
-}
-
-.page { display:none; }
-.page.active { display:block; }
-
-input {
-  padding:14px;
-  border:1px solid #536078;
-  border-radius:12px;
-  background:#252e40;
-  color:white;
-  font-size:16px;
-  width:100%;
-  margin:10px 0;
-}
-
-.card {
-  background:#242e40;
-  border:1px solid #39465e;
-  border-radius:14px;
-  padding:18px;
-  margin:12px 0;
-}
-
-.games {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
-  gap:12px;
-}
-
-.game {
-  background:#242e40;
-  border:1px solid #39465e;
-  border-radius:14px;
-  padding:18px 10px;
-  text-align:center;
-}
-
-.game button { width:100%; }
-
-h1 { font-size:30px; }
-h2 { color:#82b5ff; }
-
-.small { color:#aab5c8; }
-
-#snake {
-  background:#080d16;
-  border:3px solid #536078;
-  width:100%;
-  max-width:400px;
-  display:block;
-  margin:15px auto;
   border-radius:10px;
+  padding:14px 20px;
+  margin:5px;
+  font-size:18px;
 }
-
-.center { text-align:center; }
-
-.ttt {
-  display:grid;
-  grid-template-columns:repeat(3,80px);
-  justify-content:center;
-  gap:5px;
-  margin:20px;
+.controls button {
+  width:65px;
+  height:55px;
 }
-
-.ttt button {
-  height:80px;
-  font-size:30px;
-  background:#34445f;
+#score { font-size:28px; color:#38d879; }
+#leaderboard p {
+  background:#303d53;
+  padding:10px;
+  border-radius:8px;
 }
-
-#score { font-size:30px; }
 </style>
 </head>
-
 <body>
 
-<header>🌐 Sersggekspostbauer</header>
-
-<nav>
-<button onclick="showPage('home')">🏠 Start</button>
-<button onclick="showPage('games')">🎮 Games</button>
-<button onclick="showPage('videos')">🎬 Videos</button>
-</nav>
-
-<main>
-
-<!-- STARTSEITE -->
-<section id="home" class="page active">
-<h1>Google</h1>
-<p>Willkommen bei deinem eigenen Browser!</p>
-
-<form action="https://www.google.com/search">
-<input name="q" placeholder="Google durchsuchen..." required>
-<button type="submit">Google suchen</button>
-</form>
+<h1>🐍 Sersggekspostbauer Snake</h1>
 
 <div class="card">
-<h2>🎮 Gaming-Bereich</h2>
-<p>Entdecke deine Spiele!</p>
-<button onclick="showPage('games')">Spiele entdecken</button>
+  <h2>Punkte</h2>
+  <div id="score">0</div>
+  <canvas id="game" width="360" height="360"></canvas>
+
+  <p id="status">Drücke Start!</p>
+  <button onclick="startGame()">▶ Start / Neustart</button>
+</div>
+
+<div class="card controls">
+  <h2>Steuerung</h2>
+  <button onclick="direction(0,-1)">⬆️</button><br>
+  <button onclick="direction(-1,0)">⬅️</button>
+  <button onclick="direction(0,1)">⬇️</button>
+  <button onclick="direction(1,0)">➡️</button>
 </div>
 
 <div class="card">
-<h2>🎬 Gleggmire Videos</h2>
-<button onclick="showPage('videos')">Videos ansehen</button>
+  <h2>🏆 Rangliste</h2>
+  <div id="leaderboard"></div>
+  <button onclick="clearScores()">Rangliste löschen</button>
 </div>
-</section>
-
-<!-- GAMES -->
-<section id="games" class="page">
-<h1>🎮 Games</h1>
-<p>Wähle dein Spiel aus!</p>
-
-<div class="games">
-
-<div class="game">
-<h2>🐍 Snake</h2>
-<p>Spiele Snake direkt hier.</p>
-<button onclick="showPage('snakePage')">Spielen</button>
-</div>
-
-<div class="game">
-<h2>⭕ Tic-Tac-Toe</h2>
-<p>Spiele gegen einen Freund.</p>
-<button onclick="showPage('tttPage')">Spielen</button>
-</div>
-
-<div class="game">
-<h2>🖱️ Klicker</h2>
-<p>Sammle möglichst viele Punkte.</p>
-<button onclick="showPage('clickPage')">Spielen</button>
-</div>
-
-<div class="game">
-<h2>🧱 Minecraft</h2>
-<p>Baue deine eigene Welt.</p>
-<button onclick="window.open('https://classic.minecraft.net/','_blank')">Öffnen</button>
-</div>
-
-<div class="game">
-<h2>🎮 Roblox</h2>
-<p>Entdecke Roblox-Spiele.</p>
-<button onclick="window.open('https://www.roblox.com/','_blank')">Öffnen</button>
-</div>
-
-<div class="game">
-<h2>🌍 Mehr Spiele</h2>
-<p>Entdecke weitere Spiele.</p>
-<button onclick="window.open('https://www.crazygames.com/','_blank')">Öffnen</button>
-</div>
-
-</div>
-</section>
-
-<!-- SNAKE -->
-<section id="snakePage" class="page center">
-<h1>🐍 Snake</h1>
-<p>Punkte: <span id="snakeScore">0</span></p>
-<canvas id="snake" width="320" height="320"></canvas>
-<button onclick="startSnake()">Neustart</button>
-
-<div style="margin-top:15px">
-<button onclick="changeDir(0,-1)">⬆️</button><br>
-<button onclick="changeDir(-1,0)">⬅️</button>
-<button onclick="changeDir(0,1)">⬇️</button>
-<button onclick="changeDir(1,0)">➡️</button>
-</div>
-<button onclick="showPage('games')">Zurück zu Games</button>
-</section>
-
-<!-- TIC TAC TOE -->
-<section id="tttPage" class="page center">
-<h1>⭕ Tic-Tac-Toe</h1>
-<p id="tttStatus">Spieler X ist dran!</p>
-<div class="ttt" id="board"></div>
-<button onclick="resetTTT()">Neustart</button>
-<br><br>
-<button onclick="showPage('games')">Zurück zu Games</button>
-</section>
-
-<!-- CLICKER -->
-<section id="clickPage" class="page center">
-<h1>🖱️ Klicker</h1>
-<p>Wie viele Punkte schaffst du?</p>
-<p id="score">0</p>
-<button onclick="addPoint()" style="font-size:25px;padding:25px">
-KLICK MICH!
-</button>
-<br><br>
-<button onclick="resetClicker()">Neustart</button>
-<br><br>
-<button onclick="showPage('games')">Zurück zu Games</button>
-</section>
-
-<!-- VIDEOS -->
-<section id="videos" class="page">
-<h1>🎬 Gleggmire Videos</h1>
-<div class="card">
-<h2>YouTube</h2>
-<button onclick="window.open('https://www.youtube.com/results?search_query=Gleggmire','_blank')">
-Gleggmire auf YouTube
-</button>
-</div>
-<div class="card">
-<h2>Google Videos</h2>
-<button onclick="window.open('https://www.google.com/search?tbm=vid&q=Gleggmire','_blank')">
-Gleggmire Videos suchen
-</button>
-</div>
-</section>
-
-</main>
 
 <script>
-function showPage(id) {
-  document.querySelectorAll('.page').forEach(p => {
-    p.classList.remove('active');
-  });
-  document.getElementById(id).classList.add('active');
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const size = 18;
 
-  if(id === 'snakePage') startSnake();
-  if(id === 'tttPage') resetTTT();
-}
+let snake, food, dx, dy, points;
+let timer = null;
+let running = false;
+let saved = false;
 
-// CLICKER
-let points = 0;
+function startGame() {
+  clearInterval(timer);
 
-function addPoint() {
-  points++;
-  document.getElementById('score').textContent = points;
-}
-
-function resetClicker() {
-  points = 0;
-  document.getElementById('score').textContent = 0;
-}
-
-// TIC TAC TOE
-let cells = Array(9).fill('');
-let player = 'X';
-let finished = false;
-
-function drawTTT() {
-  const board = document.getElementById('board');
-  board.innerHTML = '';
-
-  cells.forEach((value,i) => {
-    let b = document.createElement('button');
-    b.textContent = value;
-    b.onclick = () => playTTT(i);
-    board.appendChild(b);
-  });
-}
-
-function playTTT(i) {
-  if(cells[i] || finished) return;
-
-  cells[i] = player;
-  drawTTT();
-
-  const wins = [
-    [0,1,2],[3,4,5],[6,7,8],
-    [0,3,6],[1,4,7],[2,5,8],
-    [0,4,8],[2,4,6]
-  ];
-
-  if(wins.some(w => w.every(n => cells[n] === player))) {
-    document.getElementById('tttStatus').textContent =
-      'Spieler ' + player + ' hat gewonnen!';
-    finished = true;
-    return;
-  }
-
-  if(cells.every(x => x)) {
-    document.getElementById('tttStatus').textContent = 'Unentschieden!';
-    finished = true;
-    return;
-  }
-
-  player = player === 'X' ? 'O' : 'X';
-  document.getElementById('tttStatus').textContent =
-    'Spieler ' + player + ' ist dran!';
-}
-
-function resetTTT() {
-  cells = Array(9).fill('');
-  player = 'X';
-  finished = false;
-  document.getElementById('tttStatus').textContent = 'Spieler X ist dran!';
-  drawTTT();
-}
-
-// SNAKE
-const canvas = document.getElementById('snake');
-const ctx = canvas.getContext('2d');
-let snake, food, dx, dy, snakePoints, snakeTimer;
-
-function startSnake() {
-  clearInterval(snakeTimer);
-  snake = [{x:160,y:160}];
-  food = {x:80,y:80};
-  dx = 20;
+  snake = [{x:180,y:180}];
+  food = randomFood();
+  dx = size;
   dy = 0;
-  snakePoints = 0;
-  document.getElementById('snakeScore').textContent = 0;
-  drawSnake();
-  snakeTimer = setInterval(moveSnake,130);
+  points = 0;
+  running = true;
+  saved = false;
+
+  document.getElementById("score").textContent = 0;
+  document.getElementById("status").textContent = "Viel Glück!";
+  draw();
+
+  timer = setInterval(move, 85);
 }
 
-function changeDir(x,y) {
-  if(x === -dx && y === -dy) return;
-  dx = x;
-  dy = y;
+function randomFood() {
+  return {
+    x: Math.floor(Math.random()*20)*size,
+    y: Math.floor(Math.random()*20)*size
+  };
 }
 
-function moveSnake() {
-  const head = {
+function direction(x,y) {
+  if (!running) return;
+  if (x === -Math.sign(dx) && y === -Math.sign(dy)) return;
+  dx = x * size;
+  dy = y * size;
+}
+
+function move() {
+  let head = {
     x: snake[0].x + dx,
     y: snake[0].y + dy
   };
 
-  if(head.x < 0 || head.x >= 320 ||
-     head.y < 0 || head.y >= 320 ||
-     snake.some((s,i) => i > 0 && s.x === head.x && s.y === head.y)) {
-    clearInterval(snakeTimer);
-    alert('Game Over! Punkte: ' + snakePoints);
+  let eating = head.x === food.x && head.y === food.y;
+
+  if (
+    head.x < 0 || head.x >= 360 ||
+    head.y < 0 || head.y >= 360 ||
+    snake.slice(0, eating ? undefined : -1)
+      .some(p => p.x === head.x && p.y === head.y)
+  ) {
+    gameOver();
     return;
   }
 
   snake.unshift(head);
 
-  if(head.x === food.x && head.y === food.y) {
-    snakePoints++;
-    document.getElementById('snakeScore').textContent = snakePoints;
-    food = {
-      x: Math.floor(Math.random()*16)*20,
-      y: Math.floor(Math.random()*16)*20
-    };
+  if (eating) {
+    points++;
+    document.getElementById("score").textContent = points;
+    food = randomFood();
   } else {
     snake.pop();
   }
 
-  drawSnake();
+  draw();
 }
 
-function drawSnake() {
-  ctx.fillStyle = '#080d16';
-  ctx.fillRect(0,0,320,320);
+function draw() {
+  ctx.fillStyle = "#080d16";
+  ctx.fillRect(0,0,360,360);
 
-  ctx.fillStyle = '#ffcc33';
-  ctx.fillRect(food.x,food.y,18,18);
+  ctx.fillStyle = "#ffcc33";
+  ctx.fillRect(food.x,food.y,size-2,size-2);
 
-  ctx.fillStyle = '#38d879';
-  snake.forEach(s => ctx.fillRect(s.x,s.y,18,18));
+  snake.forEach((p,i) => {
+    ctx.fillStyle = i === 0 ? "#70ff9d" : "#38d879";
+    ctx.fillRect(p.x,p.y,size-2,size-2);
+  });
 }
 
-document.addEventListener('keydown', e => {
-  if(e.key === 'ArrowUp') changeDir(0,-20);
-  if(e.key === 'ArrowDown') changeDir(0,20);
-  if(e.key === 'ArrowLeft') changeDir(-20,0);
-  if(e.key === 'ArrowRight') changeDir(20,0);
+function gameOver() {
+  clearInterval(timer);
+  running = false;
+
+  document.getElementById("status").textContent =
+    "Game Over! Du hast " + points + " Punkte.";
+
+  saveScore();
+}
+
+function saveScore() {
+  if (saved) return;
+  saved = true;
+
+  let name = prompt("Dein Spielername?") || "Spieler";
+  name = name.trim().slice(0,20) || "Spieler";
+
+  let scores = JSON.parse(
+    localStorage.getItem("snakeScores") || "[]"
+  );
+
+  scores.push({name:name, score:points});
+  scores.sort((a,b) => b.score - a.score);
+
+  scores = scores.slice(0,10);
+
+  localStorage.setItem("snakeScores",JSON.stringify(scores));
+  showLeaderboard();
+}
+
+function showLeaderboard() {
+  let scores = JSON.parse(
+    localStorage.getItem("snakeScores") || "[]"
+  );
+
+  let board = document.getElementById("leaderboard");
+  board.innerHTML = "";
+
+  if (!scores.length) {
+    board.textContent = "Noch keine Ergebnisse!";
+    return;
+  }
+
+  scores.forEach((entry,i) => {
+    let p = document.createElement("p");
+    p.textContent =
+      ["🥇","🥈","🥉"][i] || (i+1)+".";
+    p.textContent += " " + entry.name +
+      " – " + entry.score + " Punkte";
+    board.appendChild(p);
+  });
+}
+
+function clearScores() {
+  if (confirm("Rangliste wirklich löschen?")) {
+    localStorage.removeItem("snakeScores");
+    showLeaderboard();
+  }
+}
+
+document.addEventListener("keydown",e => {
+  if (e.key === "ArrowUp") direction(0,-1);
+  if (e.key === "ArrowDown") direction(0,1);
+  if (e.key === "ArrowLeft") direction(-1,0);
+  if (e.key === "ArrowRight") direction(1,0);
 });
 
-startSnake();
+showLeaderboard();
 </script>
 
 </body>
 </html>
+
 
