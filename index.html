@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -7,10 +8,10 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10131c;color:#f4f5fa;font-family:Arial,sans-serif}
-header{background:#191f30;padding:24px;text-align:center;border-bottom:2px solid #536dfe}
-header h1{margin:0;color:#8295ff}
+header{background:#191f30;padding:25px;text-align:center;border-bottom:2px solid #536dfe}
+header h1{margin:0;color:#8295ff;font-size:30px}
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px;background:#171c29;position:sticky;top:0;z-index:5}
-button,.btn{background:#536dfe;color:white;border:0;padding:11px 15px;border-radius:9px;cursor:pointer;font-weight:bold}
+button{background:#536dfe;color:white;border:0;padding:11px 15px;border-radius:9px;cursor:pointer;font-weight:bold}
 button:hover{background:#7185ff}
 main{max-width:1100px;margin:auto;padding:20px}
 section{display:none}
@@ -18,14 +19,15 @@ section.active{display:block}
 .card{background:#1c2333;padding:18px;border-radius:13px;margin:12px 0;border:1px solid #303b54}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 h2,h3{color:#9eafff}
-input,select{padding:12px;border-radius:8px;border:1px solid #526080;background:#111827;color:white;width:100%;margin:7px 0}
+input{padding:12px;border-radius:8px;border:1px solid #526080;background:#111827;color:white;width:100%;margin:7px 0}
 .lesson{background:#242d42;padding:14px;border-radius:10px;margin:10px 0}
 .answer{display:block;width:100%;margin:7px 0;text-align:left}
 small{color:#aab4ca}
-footer{text-align:center;padding:30px;color:#929db4}
 canvas{background:#090d16;border:2px solid #536dfe;border-radius:10px;max-width:100%}
 #snake{width:400px;height:400px}
 #clickTarget{font-size:35px;padding:30px}
+a{color:#aabaff}
+footer{text-align:center;padding:30px;color:#929db4}
 </style>
 </head>
 <body>
@@ -39,7 +41,9 @@ canvas{background:#090d16;border:2px solid #536dfe;border-radius:10px;max-width:
 <button onclick="show('home')">🏠 Start</button>
 <button onclick="show('lernen')">📚 Lernen</button>
 <button onclick="show('quiz')">📝 Quiz</button>
-<button onclick="show('spiele')">🎮 Spiele</button>
+<button onclick="show('snakeGame')">🐍 Snake</button>
+<button onclick="show('ticGame')">❌ Tic-Tac-Toe</button>
+<button onclick="show('clickGamePage')">⚡ Klick-Spiel</button>
 <button onclick="show('rangliste')">🏆 Rangliste</button>
 <button onclick="show('youtube')">▶️ YouTube</button>
 </nav>
@@ -48,23 +52,23 @@ canvas{background:#090d16;border:2px solid #536dfe;border-radius:10px;max-width:
 
 <section id="home" class="active">
 <div class="card">
-<h2>Willkommen!</h2>
+<h2>Willkommen auf deiner Website!</h2>
 <p>Hier kannst du lernen, Aufgaben lösen und Spiele spielen.</p>
-<p>Dein Lernstand: <strong id="pointsHome">0</strong> Punkte</p>
+<p>Deine Punkte: <strong id="pointsHome">0</strong></p>
 <p>Erledigte Aufgaben: <strong id="doneHome">0</strong></p>
 <button onclick="show('lernen')">Jetzt lernen</button>
 </div>
 <div class="grid">
-<div class="card"><h3>📚 Lernbereich</h3><p>Fächer und Themen für M9.</p></div>
+<div class="card"><h3>📚 Lernen</h3><p>Fächer und Themen für M9.</p></div>
 <div class="card"><h3>📝 Quiz</h3><p>Teste dein Wissen.</p></div>
-<div class="card"><h3>🎮 Spiele</h3><p>Spiele Snake, Tic-Tac-Toe und mehr.</p></div>
+<div class="card"><h3>🎮 Spiele</h3><p>Spiele mit eigenen Knöpfen.</p></div>
 <div class="card"><h3>🏆 Fortschritt</h3><p>Sammle Lernpunkte.</p></div>
 </div>
 </section>
 
 <section id="lernen">
 <h2>📚 Lernbereich – M9 Mittelschule Bayern</h2>
-<p>Wähle ein Fach und entdecke die Themen.</p>
+<p>Wähle ein Fach oder suche nach einem Thema.</p>
 <input id="search" placeholder="🔎 Thema oder Fach suchen..." oninput="renderLessons()">
 <div id="subjects" class="grid"></div>
 <div id="lessons"></div>
@@ -80,25 +84,30 @@ canvas{background:#090d16;border:2px solid #536dfe;border-radius:10px;max-width:
 </div>
 </section>
 
-<section id="spiele">
-<h2>🎮 Spiele</h2>
+<section id="snakeGame">
+<h2>🐍 Snake</h2>
 <div class="card">
-<h3>🐍 Snake</h3>
-<p>Steuerung: Pfeiltasten oder WASD. Sammle Punkte!</p>
+<p>Steuerung: Pfeiltasten oder WASD. Sammle die roten Punkte!</p>
 <canvas id="snake" width="400" height="400"></canvas>
 <p>Punkte: <span id="snakeScore">0</span></p>
 <button onclick="startSnake()">Snake starten</button>
 </div>
+</section>
+
+<section id="ticGame">
+<h2>❌ Tic-Tac-Toe</h2>
 <div class="card">
-<h3>❌ Tic-Tac-Toe</h3>
-<p>Spiele gegen einen Freund auf demselben Gerät.</p>
+<p>Spiele zu zweit auf einem Gerät.</p>
 <div id="tic" class="grid" style="grid-template-columns:repeat(3,70px)"></div>
 <p id="ticStatus">Spieler X ist dran.</p>
 <button onclick="resetTic()">Neues Spiel</button>
 </div>
+</section>
+
+<section id="clickGamePage">
+<h2>⚡ Klick-Spiel</h2>
 <div class="card">
-<h3>⚡ Klick-Spiel</h3>
-<p>Klicke so oft du kannst in 10 Sekunden!</p>
+<p>Schaffe so viele Klicks wie möglich in 10 Sekunden!</p>
 <button id="clickTarget" onclick="clickGame()">KLICK!</button>
 <p>Klicks: <span id="clicks">0</span></p>
 <p id="clickTime">Bereit?</p>
@@ -121,7 +130,7 @@ canvas{background:#090d16;border:2px solid #536dfe;border-radius:10px;max-width:
 <div class="card">
 <h3>@gleggmire</h3>
 <p>Hier findest du meinen YouTube-Kanal.</p>
-<a href="https://www.youtube.com/@gleggmire" target="_blank">
+<a href="https://www.youtube.com/@gleggmire" target="_blank" rel="noopener">
 <button>Kanal öffnen</button>
 </a>
 </div>
@@ -134,10 +143,8 @@ Sersggekspostbauer © 2026 | Lernen und Spielen
 </footer>
 
 <script>
-const subjects = [
-{
-name:"Mathematik",
-topics:[
+const subjects=[
+{name:"Mathematik",topics:[
 ["Prozentrechnung","Prozentwert = Grundwert · Prozentsatz / 100. Beispiel: 20 % von 150 sind 30.","Wie viel sind 10 % von 200?",["10","20","30"],1],
 ["Zinsrechnung","Zinsen berechnet man wie Prozentwerte. Z = Kapital · Zinssatz · Zeit / 100.","Wie viel sind 5 % von 100 € für ein Jahr?",["2 €","5 €","10 €"],1],
 ["Lineare Funktionen","Eine lineare Funktion hat die Form y = mx + b. m ist die Steigung.","Welche Form hat eine lineare Funktion?",["y = mx + b","y = x²","y = a/x"],0],
@@ -145,72 +152,55 @@ topics:[
 ["Geometrie","Flächeninhalt Rechteck: Länge · Breite. Dreieck: Grundseite · Höhe / 2.","Wie lautet die Rechtecksfläche?",["Länge + Breite","Länge · Breite","Länge / Breite"],1],
 ["Statistik","Der Mittelwert ist die Summe aller Werte geteilt durch ihre Anzahl.","Mittelwert von 2, 4 und 6?",["3","4","6"],1]
 ]},
-{
-name:"Deutsch",
-topics:[
+{name:"Deutsch",topics:[
 ["Argumentation","Eine gute Argumentation enthält Behauptung, Begründung und Beispiel.","Was gehört zu einer Argumentation?",["Behauptung und Begründung","Nur Bilder","Nur Überschrift"],0],
 ["Erörterung","Bei einer Erörterung untersuchst du ein Thema und begründest deine Meinung.","Was ist wichtig?",["Begründungen","Zufällige Wörter","Keine Struktur"],0],
 ["Kommasetzung","Kommas trennen unter anderem Nebensätze und Aufzählungen.","Wo steht das Komma? Ich glaube dass er kommt.",["Ich glaube, dass er kommt.","Ich, glaube dass er kommt.","Ich glaube dass, er kommt."],0],
 ["Textanalyse","Bei einer Analyse untersuchst du Inhalt, Sprache und Wirkung eines Textes.","Was untersuchst du?",["Sprache und Inhalt","Nur die Seitenzahl","Nur die Schriftfarbe"],0],
 ["Bewerbung","Eine Bewerbung enthält Anschreiben, Lebenslauf und passende Anlagen.","Was gehört in einen Lebenslauf?",["Schulbildung","Lieblingsfilm","Wetterbericht"],0]
 ]},
-{
-name:"Englisch",
-topics:[
+{name:"Englisch",topics:[
 ["Simple Past","Das Simple Past beschreibt abgeschlossene Handlungen in der Vergangenheit.","Was ist die Vergangenheit von go?",["goed","went","gone"],1],
 ["Present Perfect","Have/has + past participle. Beispiel: I have played.","Wie bildet man das Present Perfect?",["have + 3. Form","will + Verb","am + Verb"],0],
 ["If-clauses","If-Sätze beschreiben Bedingungen. Typ 1: If + Simple Present, will + infinitive.","Welcher Satz ist richtig?",["If it rains, I will stay home.","If it will rain, I stay home.","If rain, stayed home."],0],
-["Vocabulary","Lerne Vokabeln zu Alltag, Beruf, Reisen und Gesellschaft.","Was heißt 'environment'?",["Umwelt","Schule","Fenster"],0]
+["Vocabulary","Lerne Vokabeln zu Alltag, Beruf, Reisen und Gesellschaft.","Was heißt environment?",["Umwelt","Schule","Fenster"],0]
 ]},
-{
-name:"Natur und Technik",
-topics:[
+{name:"Natur und Technik",topics:[
 ["Ökosystem","Ein Ökosystem besteht aus Lebensraum und den darin lebenden Organismen.","Was gehört zu einem Ökosystem?",["Lebewesen und Lebensraum","Nur Steine","Nur Wasser"],0],
 ["Energie","Energie kann umgewandelt werden, zum Beispiel elektrische in Wärmeenergie.","Was kann Energie?",["Umgewandelt werden","Verschwinden ohne Spur","Nicht übertragen werden"],0],
 ["Elektrischer Strom","Ein Stromkreis braucht eine Spannungsquelle und einen geschlossenen Leiterkreis.","Wann fließt Strom?",["Bei geschlossenem Stromkreis","Bei offenem Stromkreis","Ohne Stromquelle"],0],
 ["Stoffe und Reaktionen","Bei chemischen Reaktionen entstehen neue Stoffe mit neuen Eigenschaften.","Was entsteht bei einer chemischen Reaktion?",["Neue Stoffe","Immer nur Wasser","Nichts"],0]
 ]},
-{
-name:"Geschichte / Politik / Geographie",
-topics:[
+{name:"Geschichte / Politik / Geographie",topics:[
 ["Industrialisierung","Die Industrialisierung brachte Maschinen, Fabriken und große Veränderungen in der Arbeitswelt.","Was wurde wichtiger?",["Fabriken und Maschinen","Burgen","Ritter"],0],
 ["Weimarer Republik","Die Weimarer Republik war die erste parlamentarische Demokratie Deutschlands.","Was war sie?",["Demokratie","Königreich","Diktatur von Anfang an"],0],
 ["Demokratie","In einer Demokratie können Bürgerinnen und Bürger politisch mitbestimmen.","Was ist wichtig für Demokratie?",["Wahlen","Alleinherrschaft","Keine Meinungsfreiheit"],0],
 ["Globalisierung","Globalisierung verbindet Länder durch Handel, Kommunikation und Verkehr.","Was bedeutet Globalisierung?",["Weltweite Verbindungen","Abschottung aller Länder","Nur regionale Märkte"],0],
 ["Klimazonen","Die Erde hat verschiedene Klimazonen, die sich durch Temperatur und Niederschlag unterscheiden.","Welche Klimazone liegt am Äquator?",["Tropen","Polarzone","Subpolarzone"],0]
 ]},
-{
-name:"Wirtschaft und Beruf",
-topics:[
+{name:"Wirtschaft und Beruf",topics:[
 ["Bewerbung","Eine Bewerbung sollte ordentlich, vollständig und auf den Betrieb abgestimmt sein.","Was ist wichtig?",["Sorgfalt","Unleserlichkeit","Fehlende Kontaktdaten"],0],
 ["Arbeitsvertrag","Ein Arbeitsvertrag regelt Rechte und Pflichten von Arbeitnehmer und Arbeitgeber.","Was regelt ein Arbeitsvertrag?",["Arbeitsbedingungen","Schulnoten","Urlaubswetter"],0],
 ["Geld und Haushalt","Ein Haushaltsplan stellt Einnahmen und Ausgaben gegenüber.","Wozu dient er?",["Überblick über Geld","Zum Rechnen ohne Zahlen","Zum Zeichnen"],0]
 ]},
-{
-name:"Ethik / Religion",
-topics:[
+{name:"Ethik / Religion",topics:[
 ["Werte","Werte sind Vorstellungen davon, was Menschen wichtig und richtig finden.","Was ist ein Wert?",["Gerechtigkeit","Ein Taschenrechner","Ein Verkehrsschild"],0],
 ["Verantwortung","Verantwortung bedeutet, für das eigene Handeln einzustehen.","Was bedeutet Verantwortung?",["Für Handlungen einstehen","Andere immer beschuldigen","Nie entscheiden"],0]
 ]},
-{
-name:"Kunst",
-topics:[
+{name:"Kunst",topics:[
 ["Bildgestaltung","Farbe, Form, Linie und Komposition beeinflussen die Wirkung eines Bildes.","Was gehört zur Bildgestaltung?",["Farbe und Form","Nur Mathematik","Nur Musik"],0]
 ]},
-{
-name:"Musik",
-topics:[
+{name:"Musik",topics:[
 ["Rhythmus","Rhythmus ordnet Töne und Pausen in der Zeit.","Was gehört zum Rhythmus?",["Töne und Pausen","Nur Farben","Nur Zahlen"],0]
 ]},
-{
-name:"Sport",
-topics:[
+{name:"Sport",topics:[
 ["Ausdauer","Ausdauer beschreibt, wie lange eine Belastung durchgehalten werden kann.","Was trainiert Ausdauer?",["Längere Bewegung","Nur einmal springen","Stillstehen"],0]
 ]}
 ];
 
 let points=Number(localStorage.getItem("points")||0);
 let done=Number(localStorage.getItem("done")||0);
+
 function update(){
 document.getElementById("pointsHome").textContent=points;
 document.getElementById("rankPoints").textContent=points;
@@ -219,10 +209,12 @@ document.getElementById("rankDone").textContent=done;
 localStorage.setItem("points",points);
 localStorage.setItem("done",done);
 }
+
 function show(id){
 document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
 document.getElementById(id).classList.add("active");
 }
+
 function renderLessons(){
 let q=(document.getElementById("search").value||"").toLowerCase();
 let html="";
@@ -230,115 +222,195 @@ subjects.forEach((s,si)=>{
 let topics=s.topics.filter(t=>(s.name+" "+t[0]+" "+t[1]).toLowerCase().includes(q));
 if(topics.length){
 html+=`<div class="card"><h3>${s.name}</h3>`;
-topics.forEach((t,ti)=>{
-html+=`<div class="lesson"><h3>${t[0]}</h3><p>${t[1]}</p>
+topics.forEach(t=>{
+let ti=s.topics.indexOf(t);
+html+=`<div class="lesson">
+<h3>${t[0]}</h3>
+<p>${t[1]}</p>
 <p><b>Übungsfrage:</b> ${t[2]}</p>
 <button onclick="reveal(${si},${ti})">Lösung anzeigen</button>
-<div id="sol${si}_${ti}"></div></div>`;
+<div id="sol${si}_${ti}"></div>
+</div>`;
 });
 html+="</div>";
 }
 });
 document.getElementById("lessons").innerHTML=html;
 }
+
 function reveal(si,ti){
 let t=subjects[si].topics[ti];
 let el=document.getElementById("sol"+si+"_"+ti);
 if(el.dataset.done)return;
 el.innerHTML="<p><b>Lösung:</b> "+t[3][t[4]]+"</p>";
 el.dataset.done="1";
-points+=2;done++;update();
+points+=2;
+done++;
+update();
 }
-document.getElementById("subjects").innerHTML=subjects.map(s=>`<div class="card"><h3>${s.name}</h3><p>${s.topics.length} Themen</p><button onclick="document.getElementById('search').value='${s.name}';renderLessons()">Themen öffnen</button></div>`).join("");
+
+document.getElementById("subjects").innerHTML=subjects.map(s=>
+`<div class="card">
+<h3>${s.name}</h3>
+<p>${s.topics.length} Themen</p>
+<button onclick="document.getElementById('search').value='${s.name}';renderLessons()">Themen öffnen</button>
+</div>`
+).join("");
+
 renderLessons();
 
-let quizQuestions=subjects.flatMap(s=>s.topics.map(t=>({q:t[2],a:t[3],correct:t[4],subject:s.name})));
+let quizQuestions=subjects.flatMap(s=>s.topics.map(t=>({
+q:t[2],a:t[3],correct:t[4],subject:s.name
+})));
 let currentQuiz=null;
+
 function startQuiz(){
 currentQuiz=quizQuestions[Math.floor(Math.random()*quizQuestions.length)];
 document.getElementById("question").textContent=currentQuiz.subject+": "+currentQuiz.q;
 document.getElementById("feedback").textContent="";
-document.getElementById("answers").innerHTML=currentQuiz.a.map((a,i)=>`<button class="answer" onclick="answerQuiz(${i})">${a}</button>`).join("");
+document.getElementById("answers").innerHTML=currentQuiz.a.map((a,i)=>
+`<button class="answer" onclick="answerQuiz(${i})">${a}</button>`
+).join("");
 }
+
 function answerQuiz(i){
 if(!currentQuiz)return;
 if(i===currentQuiz.correct){
 document.getElementById("feedback").textContent="Richtig! +5 Punkte 🎉";
-points+=5;done++;update();
+points+=5;
+done++;
+update();
 }else{
-document.getElementById("feedback").textContent="Leider falsch. Die richtige Antwort ist: "+currentQuiz.a[currentQuiz.correct];
+document.getElementById("feedback").textContent="Leider falsch. Richtig ist: "+currentQuiz.a[currentQuiz.correct];
 }
 currentQuiz=null;
 }
 
 let ticBoard=["","","","","","","","",""];
 let ticTurn="X";
+let ticFinished=false;
+
 function renderTic(){
-document.getElementById("tic").innerHTML=ticBoard.map((v,i)=>`<button style="height:70px;font-size:25px" onclick="ticMove(${i})">${v}</button>`).join("");
+document.getElementById("tic").innerHTML=ticBoard.map((v,i)=>
+`<button style="height:70px;font-size:25px" onclick="ticMove(${i})">${v}</button>`
+).join("");
 }
+
 function ticMove(i){
-if(ticBoard[i]||ticWinner())return;
+if(ticBoard[i]||ticFinished)return;
 ticBoard[i]=ticTurn;
-if(ticWinner()){document.getElementById("ticStatus").textContent="Spieler "+ticTurn+" gewinnt!";points+=3;update();}
-else if(ticBoard.every(Boolean)){document.getElementById("ticStatus").textContent="Unentschieden!";}
-else{ticTurn=ticTurn==="X"?"O":"X";document.getElementById("ticStatus").textContent="Spieler "+ticTurn+" ist dran.";}
+if(ticWinner()){
+document.getElementById("ticStatus").textContent="Spieler "+ticTurn+" gewinnt!";
+ticFinished=true;
+}else if(ticBoard.every(Boolean)){
+document.getElementById("ticStatus").textContent="Unentschieden!";
+ticFinished=true;
+}else{
+ticTurn=ticTurn==="X"?"O":"X";
+document.getElementById("ticStatus").textContent="Spieler "+ticTurn+" ist dran.";
+}
 renderTic();
 }
+
 function ticWinner(){
-return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(line=>line.every(i=>ticBoard[i]&&ticBoard[i]===ticBoard[line[0]]));
+return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
+.some(line=>line.every(i=>ticBoard[i]&&ticBoard[i]===ticBoard[line[0]]));
 }
-function resetTic(){ticBoard=["","","","","","","","",""];ticTurn="X";document.getElementById("ticStatus").textContent="Spieler X ist dran.";renderTic();}
+
+function resetTic(){
+ticBoard=["","","","","","","","",""];
+ticTurn="X";
+ticFinished=false;
+document.getElementById("ticStatus").textContent="Spieler X ist dran.";
+renderTic();
+}
 renderTic();
 
-let snakeTimer=null,snake={x:200,y:200,dx:20,dy:0,food:{x:100,y:100},score:0,body:[]};
-const sc=document.getElementById("snake"),ctx=sc.getContext("2d");
+let snakeTimer=null;
+let snake={x:200,y:200,dx:20,dy:0,food:{x:100,y:100},score:0,body:[]};
+const sc=document.getElementById("snake");
+const ctx=sc.getContext("2d");
+
 function startSnake(){
 clearInterval(snakeTimer);
 snake={x:200,y:200,dx:20,dy:0,food:{x:100,y:100},score:0,body:[]};
+document.getElementById("snakeScore").textContent=0;
 snakeTimer=setInterval(moveSnake,120);
 }
+
 document.addEventListener("keydown",e=>{
 let k=e.key.toLowerCase();
+if(!document.getElementById("snakeGame").classList.contains("active"))return;
 if(["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"].includes(k))e.preventDefault();
-if((k==="arrowup"||k==="w")&&snake.dy===0){snake.dx=0;snake.dy=-20}
-if((k==="arrowdown"||k==="s")&&snake.dy===0){snake.dx=0;snake.dy=20}
-if((k==="arrowleft"||k==="a")&&snake.dx===0){snake.dx=-20;snake.dy=0}
-if((k==="arrowright"||k==="d")&&snake.dx===0){snake.dx=20;snake.dy=0}
+if((k==="arrowup"||k==="w")&&snake.dy===0){snake.dx=0;snake.dy=-20;}
+if((k==="arrowdown"||k==="s")&&snake.dy===0){snake.dx=0;snake.dy=20;}
+if((k==="arrowleft"||k==="a")&&snake.dx===0){snake.dx=-20;snake.dy=0;}
+if((k==="arrowright"||k==="d")&&snake.dx===0){snake.dx=20;snake.dy=0;}
 });
+
 function moveSnake(){
 snake.body.unshift({x:snake.x,y:snake.y});
-snake.x+=snake.dx;snake.y+=snake.dy;
-if(snake.x<0||snake.y<0||snake.x>=400||snake.y>=400||snake.body.slice(1).some(p=>p.x===snake.x&&p.y===snake.y)){clearInterval(snakeTimer);return;}
+snake.x+=snake.dx;
+snake.y+=snake.dy;
+
+if(snake.x<0||snake.y<0||snake.x>=400||snake.y>=400||
+snake.body.slice(1).some(p=>p.x===snake.x&&p.y===snake.y)){
+clearInterval(snakeTimer);
+return;
+}
+
 if(snake.x===snake.food.x&&snake.y===snake.food.y){
-snake.score++;document.getElementById("snakeScore").textContent=snake.score;
+snake.score++;
+document.getElementById("snakeScore").textContent=snake.score;
 snake.food={x:Math.floor(Math.random()*20)*20,y:Math.floor(Math.random()*20)*20};
-}else snake.body.pop();
+}else{
+snake.body.pop();
+}
+
 ctx.clearRect(0,0,400,400);
-ctx.fillStyle="#ff6262";ctx.fillRect(snake.food.x,snake.food.y,18,18);
-ctx.fillStyle="#71ed9a";snake.body.forEach(p=>ctx.fillRect(p.x,p.y,18,18));
+ctx.fillStyle="#ff6262";
+ctx.fillRect(snake.food.x,snake.food.y,18,18);
+ctx.fillStyle="#71ed9a";
+snake.body.forEach(p=>ctx.fillRect(p.x,p.y,18,18));
 ctx.fillRect(snake.x,snake.y,18,18);
 }
 
-let clicks=0,clickActive=false,clickInterval=null;
+let clicks=0;
+let clickActive=false;
+let clickInterval=null;
+
 function startClick(){
-clicks=0;clickActive=true;
+clicks=0;
+clickActive=true;
 document.getElementById("clicks").textContent=clicks;
-let time=10;document.getElementById("clickTime").textContent=time+" Sekunden";
+let time=10;
+document.getElementById("clickTime").textContent=time+" Sekunden";
 clearInterval(clickInterval);
 clickInterval=setInterval(()=>{
-time--;document.getElementById("clickTime").textContent=time+" Sekunden";
-if(time<=0){clearInterval(clickInterval);clickActive=false;document.getElementById("clickTime").textContent="Fertig! Du hast "+clicks+" Klicks geschafft.";}
+time--;
+document.getElementById("clickTime").textContent=time+" Sekunden";
+if(time<=0){
+clearInterval(clickInterval);
+clickActive=false;
+document.getElementById("clickTime").textContent="Fertig! Du hast "+clicks+" Klicks geschafft.";
+}
 },1000);
 }
+
 function clickGame(){
 if(!clickActive)return;
-clicks++;document.getElementById("clicks").textContent=clicks;
+clicks++;
+document.getElementById("clicks").textContent=clicks;
 }
+
 function resetProgress(){
 if(confirm("Wirklich alle Lernpunkte und Aufgaben löschen?")){
-points=0;done=0;update();
+points=0;
+done=0;
+update();
 }
 }
+
 update();
 </script>
 </body>
