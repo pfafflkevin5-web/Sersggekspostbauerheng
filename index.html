@@ -13,13 +13,14 @@ header h1{color:#55d6ff;margin:0;font-size:30px}
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:13px;background:#182338;position:sticky;top:0;z-index:10}
 button{background:#536dfe;color:white;border:0;border-radius:9px;padding:11px 15px;cursor:pointer;margin:3px}
 button:hover{background:#4055d6}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.active-opt{background:#00bfa5;color:#08121e;font-weight:bold}
 main{max-width:1000px;margin:auto;padding:15px}
 section{display:none;background:#202c42;padding:22px;margin:14px 0;border-radius:13px}
 section.active{display:block}
 h2{color:#55d6ff}
 h3{color:#9edfff}
-input,select{padding:12px;border:0;border-radius:8px;margin:5px;max-width:100%}
+input,select{padding:12px;border:0;border-radius:8px;margin:5px 0;max-width:100%}
 .card{background:#293951;padding:15px;border-radius:10px;margin:10px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .subject{background:#293951;padding:15px;border-radius:10px;text-align:center}
@@ -28,12 +29,62 @@ input,select{padding:12px;border:0;border-radius:8px;margin:5px;max-width:100%}
 canvas{display:block;background:#080d16;border:3px solid #536dfe;max-width:100%;margin:auto}
 .controls{display:grid;grid-template-columns:repeat(3,55px);gap:5px;justify-content:center}
 .controls button{height:45px;padding:5px}
-#board{display:grid;grid-template-columns:repeat(3,85px);gap:7px;justify-content:center;margin:20px auto}
-.cell{height:85px;font-size:32px;padding:0;margin:0}
+
+/* SCHACH */
+.chess-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.chess-timers{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:12px 0}
+.timer-box{background:#293951;padding:10px 16px;border-radius:10px;font-size:15px;min-width:185px;text-align:center;border:2px solid transparent}
+.timer-box.active-turn{border-color:#55d6ff}
+.timer-box b{color:#55d6ff;font-size:19px}
+#chessBoard{
+display:grid;
+grid-template-columns:repeat(8,minmax(36px,56px));
+grid-template-rows:repeat(8,minmax(36px,56px));
+justify-content:center;
+margin:16px auto;
+border:4px solid #536dfe;
+border-radius:6px;
+overflow:hidden;
+user-select:none;
+}
+.sq{
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:clamp(22px,4.2vw,36px);
+cursor:pointer;
+position:relative;
+}
+.sq.light{background:#cfd8ea;color:#101522}
+.sq.dark{background:#465b82;color:#ffffff}
+.sq.selected{outline:3px solid #ffeb3b;outline-offset:-3px;z-index:2}
+.sq.last-move{box-shadow:inset 0 0 0 3px rgba(85,214,255,.75)}
+.sq.in-check{background:#d93848 !important;color:#fff !important}
+.sq.legal::after{
+content:"";
+width:14px;
+height:14px;
+border-radius:50%;
+background:rgba(0,191,165,.78);
+border:2px solid rgba(255,255,255,.8);
+}
+.sq.legal.capture::after{
+width:34px;
+height:34px;
+background:transparent;
+border:3px solid rgba(255,82,82,.9);
+}
+.promo-box{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+
 .searchbox{display:flex;gap:5px;max-width:600px;margin:20px auto}
 .searchbox input{flex:1;min-width:0}
 .lesson{background:#293951;border-radius:10px;padding:17px;margin:12px 0}
 .answer{display:block;width:100%;text-align:left;margin:6px 0}
+.verb-table-wrap{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;background:#182338;border-radius:8px;overflow:hidden}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #293951;font-size:14px}
+th{background:#293951;color:#9edfff}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 footer{text-align:center;color:#aaa;padding:25px}
 a{color:#55d6ff}
 .hidden{display:none}
@@ -51,7 +102,7 @@ a{color:#55d6ff}
 <button onclick="showPage('home')">🏠 Start</button>
 <button onclick="showPage('google')">🔎 Google</button>
 <button onclick="showPage('snake')">🐍 Snake</button>
-<button onclick="showPage('tic')">⭕ Tic-Tac-Toe</button>
+<button onclick="showPage('chess')">♟️ Schach</button>
 <button onclick="showPage('click')">⚡ Klick-Spiel</button>
 <button onclick="showPage('rank')">🏆 Rangliste</button>
 <button onclick="showPage('youtube')">▶️ YouTube</button>
@@ -98,16 +149,45 @@ a{color:#55d6ff}
 <p id="snakeStatus">Drücke Start.</p>
 </section>
 
-<!-- TIC TAC TOE -->
-<section id="tic">
-<h2>⭕ Tic-Tac-Toe</h2>
-<p>Wähle deinen Modus:</p>
-<button onclick="setTicMode('1v1')">👥 1 gegen 1</button>
-<button onclick="setTicMode('bot')">🤖 Gegen Bot</button>
-<h3 id="ticModeLabel">1 gegen 1</h3>
-<p id="ticStatus">Spieler X ist dran.</p>
-<div id="board"></div>
-<button onclick="resetTic()">🔄 Neues Spiel</button>
+<!-- SCHACH -->
+<section id="chess">
+<h2>♟️ Schach</h2>
+
+<p class="small">Modus wählen (gegen Freund oder Bot-Stärke – du spielst Weiß):</p>
+<div class="chess-bar">
+<button id="chessMode1v1" class="active-opt" onclick="setChessMode('1v1')">👥 2 Spieler (Freund)</button>
+<button id="chessModeEasy" onclick="setChessMode('easy')">🟢 Easy Bot</button>
+<button id="chessModeMedium" onclick="setChessMode('medium')">🟡 Medium Bot</button>
+<button id="chessModeHard" onclick="setChessMode('hard')">🔴 Hard Bot</button>
+</div>
+
+<p class="small">Zeitlimit pro Spieler wählen:</p>
+<div class="chess-bar">
+<button id="chessTime10" onclick="setChessTime(10)">⏱️ 10 Minuten</button>
+<button id="chessTime5" onclick="setChessTime(5)">⏱️ 5 Minuten</button>
+<button id="chessTime1" onclick="setChessTime(1)">⏱️ 1 Minute</button>
+<button id="chessTimeOff" class="active-opt" onclick="setChessTime(0)">♾️ Ohne Zeitlimit</button>
+</div>
+
+<div id="chessTimersWrap" class="chess-timers hidden">
+<div id="boxWhite" class="timer-box">Weiß: <b id="chessTimerW">01:00</b></div>
+<div id="boxBlack" class="timer-box"><span id="chessBlackLabel">Schwarz</span>: <b id="chessTimerB">01:00</b></div>
+</div>
+
+<h3 id="chessModeLabel">👥 2 Spieler (Freund) · Ohne Zeitlimit</h3>
+<p id="chessStatus">Weiß ist am Zug.</p>
+
+<div id="promoBox" class="promo-box hidden">
+<span class="small">Bauernumwandlung wählen:</span>
+<button onclick="completePromotion('q')">♕ Dame</button>
+<button onclick="completePromotion('r')">♖ Turm</button>
+<button onclick="completePromotion('b')">♗ Läufer</button>
+<button onclick="completePromotion('n')">♘ Springer</button>
+</div>
+
+<div id="chessBoard"></div>
+<p class="small" style="text-align:center">Geschlagene Figuren: <span id="capturedInfo">–</span></p>
+<p style="text-align:center"><button onclick="resetChess()">🔄 Neues Spiel</button></p>
 </section>
 
 <!-- KLICK SPIEL -->
@@ -130,9 +210,9 @@ a{color:#55d6ff}
 
 <!-- YOUTUBE -->
 <section id="youtube">
-<h2>▶️ Gleggmire YouTube-Kanal</h2>
+<h2>▶️ Mein YouTube-Kanal</h2>
 <h3>Gleggmire</h3>
-<p>Schau auf den Kanal vorbei!</p>
+<p>Schau auf meinem Kanal vorbei!</p>
 <a href="https://www.youtube.com/@gleggmire" target="_blank" rel="noopener noreferrer">
 <button>Meinen YouTube-Kanal öffnen</button>
 </a>
@@ -145,7 +225,7 @@ a{color:#55d6ff}
 
 <div class="card">
 <label for="grade">Wähle deine Klasse:</label>
-<select id="grade" onchange="renderSubjects()">
+<select id="grade" onchange="onGradeChange()">
 <option value="M9">M9 Bayern – Mittlere-Reife-Zug</option>
 <option value="9a">9a Bayern – 9. Klasse</option>
 </select>
@@ -173,11 +253,12 @@ a{color:#55d6ff}
 <footer>Sersggekspostbauer © 2026</footer>
 
 <script>
-
 // NAVIGATION
 function showPage(id){
 document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
 document.getElementById(id).classList.add("active");
+if(id==="rank")updateLeaderboard();
+if(id==="learn")updateLearningStats();
 }
 
 // ================= SNAKE =================
@@ -202,7 +283,7 @@ makeFood();drawSnake();
 timer=setInterval(moveSnake,120);
 }
 function setDirection(x,y){
-if(!running|| (x===-dx&&y===-dy))return;
+if(!running||(x===-dx&&y===-dy))return;
 dx=x;dy=y;
 }
 function moveSnake(){
@@ -238,85 +319,645 @@ e.preventDefault();setDirection(...keys[e.code]);
 });
 drawSnake();
 
-// ================= TIC TAC TOE =================
-let cells=Array(9).fill(""),player="X",ticOver=false,ticMode="1v1",botThinking=false;
-const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+// ================= SCHACH =================
+const PIECE_GLYPHS={
+wp:"♙",wr:"♖",wn:"♘",wb:"♗",wq:"♕",wk:"♔",
+bp:"♟",br:"♜",bn:"♞",bb:"♝",bq:"♛",bk:"♚"
+};
+const PIECE_VALUES={p:100,n:320,b:330,r:500,q:900,k:20000};
 
-function winner(board){
-for(const line of wins){
-if(board[line[0]]&&board[line[0]]===board[line[1]]&&board[line[1]]===board[line[2]])return board[line[0]];
+let chessMode="1v1"; // "1v1", "easy", "medium", "hard"
+let chessTimeMinutes=0; // 0 = kein Limit, 1, 5, 10
+let chessTimeLeft={w:0,b:0};
+let chessTimerId=null;
+let chessStarted=false;
+let chessOver=false;
+let chessTurn="w";
+let chessBoard=[];
+let chessCastling={wK:true,wQ:true,bK:true,bQ:true};
+let chessEnPassant=null; // {r,c} Ziel-Bauernposition oder null
+let selectedSq=null;
+let legalMovesForSelected=[];
+let lastMove=null;
+let pendingPromotion=null;
+let capturedPieces={w:[],b:[]}; // w = von Weiß geschlagen, b = von Schwarz geschlagen
+let chessBotTimer=null;
+
+function formatChessTime(sec){
+const s=Math.max(0,sec);
+const m=Math.floor(s/60);
+const r=s%60;
+return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0");
 }
-return board.every(Boolean)?"draw":null;
+
+function updateChessTimerUI(){
+const wrap=document.getElementById("chessTimersWrap");
+if(chessTimeMinutes>0){
+wrap.classList.remove("hidden");
+document.getElementById("chessTimerW").textContent=formatChessTime(chessTimeLeft.w);
+document.getElementById("chessTimerB").textContent=formatChessTime(chessTimeLeft.b);
+document.getElementById("boxWhite").classList.toggle("active-turn",chessTurn==="w"&&!chessOver);
+document.getElementById("boxBlack").classList.toggle("active-turn",chessTurn==="b"&&!chessOver);
+}else{
+wrap.classList.add("hidden");
 }
-function drawTic(){
-let board=document.getElementById("board");board.innerHTML="";
-cells.forEach((v,i)=>{
-let b=document.createElement("button");b.className="cell";b.textContent=v;
-b.disabled=!!v||ticOver||botThinking||(ticMode==="bot"&&player==="O");
-b.onclick=()=>ticMove(i);board.appendChild(b);
+document.getElementById("chessBlackLabel").textContent=chessMode==="1v1"?"Schwarz":"Bot (Schwarz)";
+}
+
+function stopChessTimer(){
+if(chessTimerId){
+clearInterval(chessTimerId);
+chessTimerId=null;
+}
+}
+
+function startChessTimer(){
+stopChessTimer();
+if(chessTimeMinutes<=0||chessOver)return;
+chessTimerId=setInterval(()=>{
+if(chessOver||pendingPromotion)return;
+chessTimeLeft[chessTurn]=Math.max(0,chessTimeLeft[chessTurn]-1);
+updateChessTimerUI();
+if(chessTimeLeft[chessTurn]<=0){
+chessOver=true;
+stopChessTimer();
+clearTimeout(chessBotTimer);
+if(chessMode==="1v1"){
+document.getElementById("chessStatus").textContent=chessTurn==="w"
+?"Zeit abgelaufen! Weiß hat keine Zeit mehr – Schwarz gewinnt! ⏱️"
+:"Zeit abgelaufen! Schwarz hat keine Zeit mehr – Weiß gewinnt! ⏱️";
+}else{
+document.getElementById("chessStatus").textContent=chessTurn==="w"
+?"Deine Zeit ist abgelaufen – der Bot gewinnt nach Zeit! ⏱️🤖"
+:"Zeit des Bots abgelaufen – du gewinnst nach Zeit! ⏱️🎉";
+}
+renderChessBoard();
+}
+},1000);
+}
+
+function createInitialChessBoard(){
+return [
+["br","bn","bb","bq","bk","bb","bn","br"],
+["bp","bp","bp","bp","bp","bp","bp","bp"],
+[null,null,null,null,null,null,null,null],
+[null,null,null,null,null,null,null,null],
+[null,null,null,null,null,null,null,null],
+[null,null,null,null,null,null,null,null],
+["wp","wp","wp","wp","wp","wp","wp","wp"],
+["wr","wn","wb","wq","wk","wb","wn","wr"]
+];
+}
+
+function inBounds(r,c){
+return r>=0&&r<8&&c>=0&&c<8;
+}
+
+function findKing(board,color){
+for(let r=0;r<8;r++){
+for(let c=0;c<8;c++){
+if(board[r][c]===color+"k")return {r,c};
+}
+}
+return null;
+}
+
+function isSquareAttacked(board,targetR,targetC,byColor){
+const opp=byColor;
+// Bauernangriffe
+const pawnDir=opp==="w"?-1:1; // von targetR aus rückwärts schauen, wo ein Bauer von opp stehen müsste
+for(const dc of [-1,1]){
+const pr=targetR-pawnDir;
+const pc=targetC-dc;
+if(inBounds(pr,pc)&&board[pr][pc]===opp+"p")return true;
+}
+// Springer
+const knightJumps=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+for(const [dr,dc] of knightJumps){
+const nr=targetR+dr,nc=targetC+dc;
+if(inBounds(nr,nc)&&board[nr][nc]===opp+"n")return true;
+}
+// König
+for(let dr=-1;dr<=1;dr++){
+for(let dc=-1;dc<=1;dc++){
+if(dr===0&&dc===0)continue;
+const kr=targetR+dr,kc=targetC+dc;
+if(inBounds(kr,kc)&&board[kr][kc]===opp+"k")return true;
+}
+}
+// Turm / Dame (orthogonal)
+const ortho=[[-1,0],[1,0],[0,-1],[0,1]];
+for(const [dr,dc] of ortho){
+let r=targetR+dr,c=targetC+dc;
+while(inBounds(r,c)){
+const p=board[r][c];
+if(p){
+if(p[0]===opp&&(p[1]==="r"||p[1]==="q"))return true;
+break;
+}
+r+=dr;c+=dc;
+}
+}
+// Läufer / Dame (diagonal)
+const diag=[[-1,-1],[-1,1],[1,-1],[1,1]];
+for(const [dr,dc] of diag){
+let r=targetR+dr,c=targetC+dc;
+while(inBounds(r,c)){
+const p=board[r][c];
+if(p){
+if(p[0]===opp&&(p[1]==="b"||p[1]==="q"))return true;
+break;
+}
+r+=dr;c+=dc;
+}
+}
+return false;
+}
+
+function isInCheck(board,color){
+const k=findKing(board,color);
+if(!k)return false;
+return isSquareAttacked(board,k.r,k.c,color==="w"?"b":"w");
+}
+
+function generatePseudoMovesForSquare(board,r,c,castling,enPassant){
+const piece=board[r][c];
+if(!piece)return [];
+const color=piece[0];
+const type=piece[1];
+const enemy=color==="w"?"b":"w";
+const moves=[];
+
+if(type==="p"){
+const dir=color==="w"?-1:1;
+const startRow=color==="w"?6:1;
+const promoRow=color==="w"?0:7;
+// 1 vorwärts
+if(inBounds(r+dir,c)&&!board[r+dir][c]){
+if(r+dir===promoRow){
+for(const pr of ["q","r","b","n"])moves.push({from:{r,c},to:{r:r+dir,c},promo:pr});
+}else{
+moves.push({from:{r,c},to:{r:r+dir,c}});
+}
+// 2 vorwärts
+if(r===startRow&&inBounds(r+2*dir,c)&&!board[r+2*dir][c]){
+moves.push({from:{r,c},to:{r:r+2*dir,c},doublePawn:true});
+}
+}
+// Schlagen diagonal + En Passant
+for(const dc of [-1,1]){
+const nr=r+dir,nc=c+dc;
+if(!inBounds(nr,nc))continue;
+const target=board[nr][nc];
+if(target&&target[0]===enemy){
+if(nr===promoRow){
+for(const pr of ["q","r","b","n"])moves.push({from:{r,c},to:{r:nr,c:nc},promo:pr});
+}else{
+moves.push({from:{r,c},to:{r:nr,c:nc}});
+}
+}else if(enPassant&&enPassant.r===nr&&enPassant.c===nc){
+moves.push({from:{r,c},to:{r:nr,c:nc},enPassant:true});
+}
+}
+}else if(type==="n"){
+const jumps=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+for(const [dr,dc] of jumps){
+const nr=r+dr,nc=c+dc;
+if(inBounds(nr,nc)&&(!board[nr][nc]||board[nr][nc][0]===enemy)){
+moves.push({from:{r,c},to:{r:nr,c:nc}});
+}
+}
+}else if(type==="b"||type==="r"||type==="q"){
+const dirs=[];
+if(type==="b"||type==="q")dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+if(type==="r"||type==="q")dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+for(const [dr,dc] of dirs){
+let nr=r+dr,nc=c+dc;
+while(inBounds(nr,nc)){
+if(!board[nr][nc]){
+moves.push({from:{r,c},to:{r:nr,c:nc}});
+}else{
+if(board[nr][nc][0]===enemy)moves.push({from:{r,c},to:{r:nr,c:nc}});
+break;
+}
+nr+=dr;nc+=dc;
+}
+}
+}else if(type==="k"){
+for(let dr=-1;dr<=1;dr++){
+for(let dc=-1;dc<=1;dc++){
+if(dr===0&&dc===0)continue;
+const nr=r+dr,nc=c+dc;
+if(inBounds(nr,nc)&&(!board[nr][nc]||board[nr][nc][0]===enemy)){
+moves.push({from:{r,c},to:{r:nr,c:nc}});
+}
+}
+}
+// Rochade
+if(!isInCheck(board,color)){
+const row=color==="w"?7:0;
+const kSide=color==="w"?castling.wK:castling.bK;
+const qSide=color==="w"?castling.wQ:castling.bQ;
+if(r===row&&c===4){
+if(kSide&&!board[row][5]&&!board[row][6]&&board[row][7]===color+"r"
+&&!isSquareAttacked(board,row,5,enemy)&&!isSquareAttacked(board,row,6,enemy)){
+moves.push({from:{r,c},to:{r:row,c:6},castle:"K"});
+}
+if(qSide&&!board[row][3]&&!board[row][2]&&!board[row][1]&&board[row][0]===color+"r"
+&&!isSquareAttacked(board,row,3,enemy)&&!isSquareAttacked(board,row,2,enemy)){
+moves.push({from:{r,c},to:{r:row,c:2},castle:"Q"});
+}
+}
+}
+}
+return moves;
+}
+
+function applyChessMove(state,move){
+const b=state.board.map(row=>row.slice());
+const castling={...state.castling};
+const piece=b[move.from.r][move.from.c];
+const color=piece[0];
+let captured=b[move.to.r][move.to.c];
+
+b[move.from.r][move.from.c]=null;
+
+if(move.enPassant){
+const capR=color==="w"?move.to.r+1:move.to.r-1;
+captured=b[capR][move.to.c];
+b[capR][move.to.c]=null;
+}
+
+if(move.castle){
+const row=color==="w"?7:0;
+if(move.castle==="K"){
+b[row][5]=b[row][7];
+b[row][7]=null;
+}else if(move.castle==="Q"){
+b[row][3]=b[row][0];
+b[row][0]=null;
+}
+}
+
+b[move.to.r][move.to.c]=move.promo?(color+move.promo):piece;
+
+// Rochaderechte aktualisieren
+if(piece==="wk"){castling.wK=false;castling.wQ=false;}
+if(piece==="bk"){castling.bK=false;castling.bQ=false;}
+if(move.from.r===7&&move.from.c===0||move.to.r===7&&move.to.c===0)castling.wQ=false;
+if(move.from.r===7&&move.from.c===7||move.to.r===7&&move.to.c===7)castling.wK=false;
+if(move.from.r===0&&move.from.c===0||move.to.r===0&&move.to.c===0)castling.bQ=false;
+if(move.from.r===0&&move.from.c===7||move.to.r===0&&move.to.c===7)castling.bK=false;
+
+let nextEnPassant=null;
+if(move.doublePawn){
+nextEnPassant={r:(move.from.r+move.to.r)/2,c:move.from.c};
+}
+
+return {
+board:b,
+castling,
+enPassant:nextEnPassant,
+capturedPiece:captured
+};
+}
+
+function getLegalMovesForSquare(board,r,c,castling,enPassant){
+const piece=board[r][c];
+if(!piece)return [];
+const color=piece[0];
+const pseudo=generatePseudoMovesForSquare(board,r,c,castling,enPassant);
+return pseudo.filter(m=>{
+const res=applyChessMove({board,castling,enPassant},m);
+return !isInCheck(res.board,color);
 });
 }
-function setTicMode(mode){
-ticMode=mode;
-document.getElementById("ticModeLabel").textContent=mode==="bot"?"🤖 Gegen Bot":"👥 1 gegen 1";
-resetTic();
+
+function getAllLegalMoves(board,color,castling,enPassant){
+const all=[];
+for(let r=0;r<8;r++){
+for(let c=0;c<8;c++){
+if(board[r][c]&&board[r][c][0]===color){
+all.push(...getLegalMovesForSquare(board,r,c,castling,enPassant));
 }
-function checkTic(){
-let result=winner(cells);if(!result)return false;
-ticOver=true;
-document.getElementById("ticStatus").textContent=result==="draw"?"Unentschieden!":
-ticMode==="bot"?(result==="X"?"Du hast gewonnen! 🎉":"Der Bot hat gewonnen! 🤖"):"Spieler "+result+" hat gewonnen!";
-drawTic();return true;
 }
-function ticMove(i){
-if(cells[i]||ticOver||botThinking||(ticMode==="bot"&&player!=="X"))return;
-cells[i]=player;if(checkTic())return;
-player=player==="X"?"O":"X";
-if(ticMode==="bot"){
-botThinking=true;document.getElementById("ticStatus").textContent="Bot überlegt...";
-drawTic();setTimeout(makeBotMove,350);
+}
+return all;
+}
+
+function isChessBotTurn(){
+return chessMode!=="1v1"&&chessTurn==="b"&&!chessOver&&!pendingPromotion;
+}
+
+function updateChessModeButtons(){
+document.getElementById("chessMode1v1").classList.toggle("active-opt",chessMode==="1v1");
+document.getElementById("chessModeEasy").classList.toggle("active-opt",chessMode==="easy");
+document.getElementById("chessModeMedium").classList.toggle("active-opt",chessMode==="medium");
+document.getElementById("chessModeHard").classList.toggle("active-opt",chessMode==="hard");
+
+const names={
+"1v1":"👥 2 Spieler (Freund)",
+"easy":"🟢 Easy Bot",
+"medium":"🟡 Medium Bot",
+"hard":"🔴 Hard Bot"
+};
+const tLabel=chessTimeMinutes>0?chessTimeMinutes+" Min.":"Ohne Zeitlimit";
+document.getElementById("chessModeLabel").textContent=names[chessMode]+" · "+tLabel;
+}
+
+function updateChessTimeButtons(){
+document.getElementById("chessTime10").classList.toggle("active-opt",chessTimeMinutes===10);
+document.getElementById("chessTime5").classList.toggle("active-opt",chessTimeMinutes===5);
+document.getElementById("chessTime1").classList.toggle("active-opt",chessTimeMinutes===1);
+document.getElementById("chessTimeOff").classList.toggle("active-opt",chessTimeMinutes===0);
+}
+
+function setChessMode(mode){
+chessMode=mode;
+updateChessModeButtons();
+resetChess();
+}
+
+function setChessTime(min){
+chessTimeMinutes=min;
+updateChessTimeButtons();
+resetChess();
+}
+
+function updateCapturedUI(){
+const wCap=capturedPieces.w.map(p=>PIECE_GLYPHS[p]||p).join(" ");
+const bCap=capturedPieces.b.map(p=>PIECE_GLYPHS[p]||p).join(" ");
+document.getElementById("capturedInfo").textContent=
+`Weiß geschlagen: ${wCap||"–"}  |  Schwarz geschlagen: ${bCap||"–"}`;
+}
+
+function evaluateGameStateAfterMove(){
+const legal=getAllLegalMoves(chessBoard,chessTurn,chessCastling,chessEnPassant);
+const inChk=isInCheck(chessBoard,chessTurn);
+if(legal.length===0){
+chessOver=true;
+stopChessTimer();
+clearTimeout(chessBotTimer);
+if(inChk){
+if(chessMode==="1v1"){
+document.getElementById("chessStatus").textContent=chessTurn==="w"
+?"Schachmatt! Schwarz gewinnt! 👑"
+:"Schachmatt! Weiß gewinnt! 👑";
 }else{
-document.getElementById("ticStatus").textContent="Spieler "+player+" ist dran.";drawTic();
+document.getElementById("chessStatus").textContent=chessTurn==="w"
+?"Schachmatt! Der Bot gewinnt. 🤖"
+:"Schachmatt! Du hast gewonnen! 🎉";
+}
+}else{
+document.getElementById("chessStatus").textContent="Patt! Unentschieden. 🤝";
+}
+return;
+}
+const turnName=chessMode==="1v1"
+?(chessTurn==="w"?"Weiß":"Schwarz")
+:(chessTurn==="w"?"Du (Weiß)":"Bot (Schwarz)");
+document.getElementById("chessStatus").textContent=inChk
+?`${turnName} steht im Schach!`
+:`${turnName} ist am Zug.`;
+}
+
+function executeMoveOnBoard(move){
+if(!chessStarted){
+chessStarted=true;
+startChessTimer();
+}
+const res=applyChessMove({
+board:chessBoard,
+castling:chessCastling,
+enPassant:chessEnPassant
+},move);
+
+if(res.capturedPiece){
+capturedPieces[chessTurn].push(res.capturedPiece);
+updateCapturedUI();
+}
+chessBoard=res.board;
+chessCastling=res.castling;
+chessEnPassant=res.enPassant;
+lastMove={from:move.from,to:move.to};
+selectedSq=null;
+legalMovesForSelected=[];
+chessTurn=chessTurn==="w"?"b":"w";
+
+evaluateGameStateAfterMove();
+updateChessTimerUI();
+renderChessBoard();
+
+if(isChessBotTurn()){
+chessBotTimer=setTimeout(makeChessBotMove,300);
 }
 }
-function minimax(board,maximizing,depth){
-let result=winner(board);
-if(result==="O")return 10-depth;
-if(result==="X")return depth-10;
-if(result==="draw")return 0;
-let best=maximizing?-Infinity:Infinity;
-for(let i=0;i<9;i++){
-if(!board[i]){
-board[i]=maximizing?"O":"X";
-let value=minimax(board,!maximizing,depth+1);
-board[i]="";
-best=maximizing?Math.max(best,value):Math.min(best,value);
+
+function handleChessSquareClick(r,c){
+if(chessOver||pendingPromotion||isChessBotTurn())return;
+
+const clickedPiece=chessBoard[r][c];
+const matchingMove=legalMovesForSelected.find(m=>m.to.r===r&&m.to.c===c);
+
+if(matchingMove){
+// Falls es mehrere Promotions-Züge für dasselbe Zielfeld gibt, Auswahl anzeigen
+const promos=legalMovesForSelected.filter(m=>m.to.r===r&&m.to.c===c&&m.promo);
+if(promos.length>0){
+pendingPromotion=promos;
+document.getElementById("promoBox").classList.remove("hidden");
+renderChessBoard();
+return;
+}
+executeMoveOnBoard(matchingMove);
+return;
+}
+
+if(clickedPiece&&clickedPiece[0]===chessTurn){
+if(selectedSq&&selectedSq.r===r&&selectedSq.c===c){
+selectedSq=null;
+legalMovesForSelected=[];
+}else{
+selectedSq={r,c};
+legalMovesForSelected=getLegalMovesForSquare(chessBoard,r,c,chessCastling,chessEnPassant);
+}
+renderChessBoard();
+}else{
+selectedSq=null;
+legalMovesForSelected=[];
+renderChessBoard();
 }
 }
-return best;
+
+function completePromotion(promoType){
+if(!pendingPromotion)return;
+const chosen=pendingPromotion.find(m=>m.promo===promoType)||pendingPromotion[0];
+pendingPromotion=null;
+document.getElementById("promoBox").classList.add("hidden");
+executeMoveOnBoard(chosen);
 }
-function makeBotMove(){
-if(ticOver||ticMode!=="bot"){botThinking=false;return;}
-let best=-Infinity,move=-1;
-for(let i=0;i<9;i++){
-if(!cells[i]){
-cells[i]="O";let value=minimax(cells,false,0);cells[i]="";
-if(value>best){best=value;move=i;}
+
+// Bot-Logik (Schwarz = "b")
+function evaluateBoard(board){
+let score=0;
+for(let r=0;r<8;r++){
+for(let c=0;c<8;c++){
+const p=board[r][c];
+if(!p)continue;
+const color=p[0];
+const type=p[1];
+let val=PIECE_VALUES[type]||0;
+// Zentrum leicht bevorzugen
+const centerDist=Math.abs(3.5-r)+Math.abs(3.5-c);
+val+=(7-centerDist)*4;
+score+=(color==="b"?val:-val);
 }
 }
-if(move!==-1)cells[move]="O";
-botThinking=false;
-if(!checkTic()){
-player="X";document.getElementById("ticStatus").textContent="Du bist dran (X).";
+return score;
 }
-drawTic();
+
+function chooseMediumChessMove(moves){
+// Bevorzugt Züge, die gegnerische Figuren schlagen
+const captureMoves=moves.filter(m=>{
+if(chessBoard[m.to.r][m.to.c])return true;
+if(m.enPassant)return true;
+return false;
+});
+if(captureMoves.length>0){
+return captureMoves[Math.floor(Math.random()*captureMoves.length)];
 }
-function resetTic(){
-cells=Array(9).fill("");player="X";ticOver=false;botThinking=false;
-document.getElementById("ticStatus").textContent=ticMode==="bot"?"Du bist dran (X).":"Spieler X ist dran.";
-drawTic();
+return moves[Math.floor(Math.random()*moves.length)];
 }
-drawTic();
+
+function minimaxChess(board,castling,enPassant,depth,isMax,alpha,beta){
+const color=isMax?"b":"w";
+const moves=getAllLegalMoves(board,color,castling,enPassant);
+if(moves.length===0){
+if(isInCheck(board,color))return isMax?-15000-depth:15000+depth;
+return 0; // Patt
+}
+if(depth===0)return evaluateBoard(board);
+
+if(isMax){
+let maxEval=-Infinity;
+for(const m of moves){
+const next=applyChessMove({board,castling,enPassant},m);
+const ev=minimaxChess(next.board,next.castling,next.enPassant,depth-1,false,alpha,beta);
+if(ev>maxEval)maxEval=ev;
+if(ev>alpha)alpha=ev;
+if(beta<=alpha)break;
+}
+return maxEval;
+}else{
+let minEval=Infinity;
+for(const m of moves){
+const next=applyChessMove({board,castling,enPassant},m);
+const ev=minimaxChess(next.board,next.castling,next.enPassant,depth-1,true,alpha,beta);
+if(ev<minEval)minEval=ev;
+if(ev<beta)beta=ev;
+if(beta<=alpha)break;
+}
+return minEval;
+}
+}
+
+function chooseHardChessMove(moves){
+let bestScore=-Infinity;
+let bestMoves=[];
+for(const m of moves){
+const next=applyChessMove({board:chessBoard,castling:chessCastling,enPassant:chessEnPassant},m);
+const score=minimaxChess(next.board,next.castling,next.enPassant,2,false,-Infinity,Infinity);
+if(score>bestScore){
+bestScore=score;
+bestMoves=[m];
+}else if(score===bestScore){
+bestMoves.push(m);
+}
+}
+return bestMoves[Math.floor(Math.random()*bestMoves.length)];
+}
+
+function makeChessBotMove(){
+if(!isChessBotTurn())return;
+const moves=getAllLegalMoves(chessBoard,"b",chessCastling,chessEnPassant);
+if(!moves.length)return;
+
+let chosen=null;
+if(chessMode==="easy"){
+chosen=moves[Math.floor(Math.random()*moves.length)];
+}else if(chessMode==="medium"){
+chosen=chooseMediumChessMove(moves);
+}else{
+chosen=chooseHardChessMove(moves);
+}
+if(chosen)executeMoveOnBoard(chosen);
+}
+
+function renderChessBoard(){
+const el=document.getElementById("chessBoard");
+el.innerHTML="";
+const wKing=findKing(chessBoard,"w");
+const bKing=findKing(chessBoard,"b");
+const wChecked=wKing&&isInCheck(chessBoard,"w");
+const bChecked=bKing&&isInCheck(chessBoard,"b");
+
+for(let r=0;r<8;r++){
+for(let c=0;c<8;c++){
+const sq=document.createElement("div");
+const isLight=(r+c)%2===0;
+sq.className="sq "+(isLight?"light":"dark");
+
+if(selectedSq&&selectedSq.r===r&&selectedSq.c===c){
+sq.classList.add("selected");
+}
+if(lastMove&&((lastMove.from.r===r&&lastMove.from.c===c)||(lastMove.to.r===r&&lastMove.to.c===c))){
+sq.classList.add("last-move");
+}
+if((wChecked&&wKing.r===r&&wKing.c===c)||(bChecked&&bKing.r===r&&bKing.c===c)){
+sq.classList.add("in-check");
+}
+const isLegalTarget=legalMovesForSelected.some(m=>m.to.r===r&&m.to.c===c);
+if(isLegalTarget){
+sq.classList.add("legal");
+if(chessBoard[r][c]||legalMovesForSelected.some(m=>m.to.r===r&&m.to.c===c&&m.enPassant)){
+sq.classList.add("capture");
+}
+}
+
+const p=chessBoard[r][c];
+if(p)sq.textContent=PIECE_GLYPHS[p]||"";
+sq.onclick=()=>handleChessSquareClick(r,c);
+el.appendChild(sq);
+}
+}
+}
+
+function resetChess(){
+clearTimeout(chessBotTimer);
+stopChessTimer();
+chessBoard=createInitialChessBoard();
+chessCastling={wK:true,wQ:true,bK:true,bQ:true};
+chessEnPassant=null;
+chessTurn="w";
+chessOver=false;
+chessStarted=false;
+selectedSq=null;
+legalMovesForSelected=[];
+lastMove=null;
+pendingPromotion=null;
+capturedPieces={w:[],b:[]};
+chessTimeLeft={w:chessTimeMinutes*60,b:chessTimeMinutes*60};
+document.getElementById("promoBox").classList.add("hidden");
+updateCapturedUI();
+updateChessModeButtons();
+updateChessTimeButtons();
+updateChessTimerUI();
+document.getElementById("chessStatus").textContent=chessMode==="1v1"
+?"Weiß ist am Zug."
+:"Du bist Weiß und am Zug.";
+renderChessBoard();
+}
+
+resetChess();
 
 // ================= KLICK SPIEL =================
 let clickScore=0;
@@ -339,10 +980,6 @@ scores.forEach(score=>{let li=document.createElement("li");li.textContent=score+
 updateLeaderboard();
 
 // ================= LERNBEREICH =================
-
-// Diese Inhalte sind ein Lernstart mit Beispielen.
-// Die konkrete Stoffverteilung kann je nach Schule und Lehrkraft abweichen.
-
 const subjectsData={
 "Mathematik":[
 {
@@ -569,6 +1206,15 @@ document.getElementById("learningPoints").textContent=learningPoints;
 document.getElementById("completedCount").textContent=completed.length;
 }
 
+function onGradeChange(){
+const grade=document.getElementById("grade").value;
+if(activeSubject&&!document.getElementById("lessonArea").classList.contains("hidden")){
+openSubject(activeSubject,grade);
+}else{
+renderSubjects();
+}
+}
+
 function renderSubjects(){
 const query=document.getElementById("lessonSearch").value.toLowerCase();
 const grade=document.getElementById("grade").value;
@@ -576,6 +1222,7 @@ const container=document.getElementById("subjects");
 container.innerHTML="";
 document.getElementById("lessonArea").classList.add("hidden");
 container.classList.remove("hidden");
+activeSubject="";
 
 Object.keys(subjectsData).forEach(subject=>{
 const topics=subjectsData[subject].filter(t=>(subject+" "+t.title+" "+t.summary).toLowerCase().includes(query));
@@ -612,6 +1259,7 @@ content.appendChild(div);
 }
 
 function backSubjects(){
+activeSubject="";
 document.getElementById("lessonArea").classList.add("hidden");
 document.getElementById("subjects").classList.remove("hidden");
 renderSubjects();
@@ -626,8 +1274,9 @@ let questionIndex=0,points=0;
 function showQuestion(){
 if(questionIndex>=topic.questions.length){
 learningPoints+=points;
-if(!completed.includes(grade+"-"+subject+"-"+index)){
-completed.push(grade+"-"+subject+"-"+index);
+const lessonKey=grade+"-"+subject+"-"+index;
+if(!completed.includes(lessonKey)){
+completed.push(lessonKey);
 }
 localStorage.setItem("learningPoints",learningPoints);
 localStorage.setItem("completedLessons",JSON.stringify(completed));
@@ -660,9 +1309,15 @@ content.appendChild(b);
 showQuestion();
 }
 
+function resetLearning(){
+learningPoints=0;
+completed=[];
+localStorage.removeItem("learningPoints");
+localStorage.removeItem("completedLessons");
+updateLearningStats();
+}
 
 // ================= ENGLISCHE VERBEN =================
-// Häufige Schul- und Alltagsverben; bei Varianten ist die gebräuchliche Form angegeben.
 const englishVerbs=[
 ["be","was/were","been","sein","unregelmäßig"],
 ["become","became","become","werden","unregelmäßig"],
@@ -771,61 +1426,145 @@ const englishVerbs=[
 ["open","opened","opened","öffnen","regelmäßig"],
 ["paint","painted","painted","malen","regelmäßig"],
 ["play","played","played","spielen","regelmäßig"],
-["rain","rained","rained","regnen","regelmäßig"],
-["remember","remembered","remembered","sich erinnern","regelmäßig"],
-["start","started","started","anfangen","regelmäßig"],
+["start","started","started","starten","regelmäßig"],
 ["stay","stayed","stayed","bleiben","regelmäßig"],
-["study","studied","studied","lernen","regelmäßig"],
-["talk","talked","talked","sprechen","regelmäßig"],
-["travel","travelled/traveled","travelled/traveled","reisen","regelmäßig"],
+["stop","stopped","stopped","anhalten/stoppen","regelmäßig"],
+["study","studied","studied","lernen/studieren","regelmäßig"],
+["talk","talked","talked","sprechen/reden","regelmäßig"],
+["travel","traveled","traveled","reisen","regelmäßig"],
 ["try","tried","tried","versuchen","regelmäßig"],
-["use","used","used","benutzen","regelmäßig"],
 ["visit","visited","visited","besuchen","regelmäßig"],
 ["wait","waited","waited","warten","regelmäßig"],
 ["walk","walked","walked","gehen/spazieren","regelmäßig"],
 ["want","wanted","wanted","wollen","regelmäßig"],
+["wash","washed","washed","waschen","regelmäßig"],
 ["watch","watched","watched","anschauen","regelmäßig"],
-["work","worked","worked","arbeiten","regelmäßig"],
-["worry","worried","worried","sich Sorgen machen","regelmäßig"]
+["work","worked","worked","arbeiten","regelmäßig"]
 ];
 
 function openVerbTrainer(grade){
- const content=document.getElementById("lessonContent");
- content.innerHTML=`<h2>Englische Verben – ${grade}</h2><p>Suche nach einem Verb oder filtere nach regelmäßigen und unregelmäßigen Verben.</p><input id="verbSearch" type="search" placeholder="Englisch oder Deutsch suchen..." style="width:100%"><select id="verbFilter"><option value="alle">Alle Verben</option><option value="regelmäßig">Regelmäßige Verben</option><option value="unregelmäßig">Unregelmäßige Verben</option></select><p id="verbCount" class="small"></p><div style="overflow-x:auto"><table id="verbTable" style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th>Grundform</th><th>Simple Past</th><th>Past Participle</th><th>Deutsch</th><th>Art</th></tr></thead><tbody></tbody></table></div><div class="card"><h3>🎯 Verben-Quiz</h3><p id="verbQuizQuestion">Drücke auf Start, um zu üben.</p><div id="verbQuizAnswers"></div><p id="verbQuizFeedback"></p><button id="verbQuizStart">Quiz starten</button></div><button id="verbBack">⬅️ Zurück zum Fach</button>`;
- const search=document.getElementById("verbSearch"),filter=document.getElementById("verbFilter");
- function render(){
-  const q=search.value.trim().toLowerCase(),f=filter.value;
-  const rows=englishVerbs.filter(v=>(f==="alle"||v[4]===f)&&v.slice(0,4).join(" ").toLowerCase().includes(q));
-  document.getElementById("verbCount").textContent=rows.length+" von "+englishVerbs.length+" Verben";
-  document.querySelector("#verbTable tbody").innerHTML=rows.map(v=>"<tr>"+v.map(x=>"<td style='padding:8px;border-bottom:1px solid #536078'>"+x+"</td>").join("")+"</tr>").join("")||"<tr><td colspan='5'>Keine Verben gefunden.</td></tr>";
- }
- search.addEventListener("input",render);filter.addEventListener("change",render);render();
- document.getElementById("verbBack").onclick=()=>openSubject("Englisch",grade);
- document.getElementById("verbQuizStart").onclick=()=>nextVerbQuestion();
-}
-function nextVerbQuestion(){
- const v=englishVerbs[Math.floor(Math.random()*englishVerbs.length)];
- const askPast=Math.random()<0.5;
- const correct=askPast?v[1]:v[2],field=askPast?1:2;
- const choices=[correct];
- while(choices.length<4){const candidate=englishVerbs[Math.floor(Math.random()*englishVerbs.length)][field];if(!choices.includes(candidate))choices.push(candidate);}
- choices.sort(()=>Math.random()-0.5);
- document.getElementById("verbQuizQuestion").textContent="Was ist das "+(askPast?"Simple Past":"Past Participle")+" von „"+v[0]+"“ ("+v[3]+")?";
- const box=document.getElementById("verbQuizAnswers");box.innerHTML="";document.getElementById("verbQuizFeedback").textContent="";
- choices.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.disabled=true);document.getElementById("verbQuizFeedback").textContent=c===correct?"✅ Richtig!":"❌ Richtig wäre: "+correct;};box.appendChild(b);});
+const content=document.getElementById("lessonContent");
+content.innerHTML=`
+<h2>Englische Verben – ${grade} Bayern</h2>
+<p>Durchsuche die Tabelle, filtere nach Typ oder teste dein Wissen im Mini-Quiz.</p>
+<div class="toolbar">
+<input id="verbFilter" type="search" placeholder="Verb oder Bedeutung suchen..." oninput="renderVerbTable()">
+<select id="verbType" onchange="renderVerbTable()">
+<option value="all">Alle Verben</option>
+<option value="unregelmäßig">Nur unregelmäßige</option>
+<option value="regelmäßig">Nur regelmäßige</option>
+</select>
+<button onclick="startVerbQuiz('${grade}')">🎯 Verb-Quiz starten</button>
+<button onclick="openSubject('Englisch','${grade}')">⬅️ Zurück zu Englisch</button>
+</div>
+<div id="verbQuizBox"></div>
+<div class="verb-table-wrap">
+<table>
+<thead>
+<tr>
+<th>Grundform</th>
+<th>Simple Past</th>
+<th>Past Participle</th>
+<th>Deutsch</th>
+<th>Typ</th>
+</tr>
+</thead>
+<tbody id="verbTableBody"></tbody>
+</table>
+</div>
+`;
+renderVerbTable();
 }
 
-function resetLearning(){
-if(!confirm("Möchtest du deinen Lernfortschritt wirklich löschen?"))return;
-learningPoints=0;completed=[];
-localStorage.removeItem("learningPoints");
-localStorage.removeItem("completedLessons");
+function renderVerbTable(){
+const q=(document.getElementById("verbFilter")?.value||"").toLowerCase();
+const type=document.getElementById("verbType")?.value||"all";
+const tbody=document.getElementById("verbTableBody");
+if(!tbody)return;
+const filtered=englishVerbs.filter(v=>{
+const matchesType=type==="all"||v[4]===type;
+const matchesQuery=v.join(" ").toLowerCase().includes(q);
+return matchesType&&matchesQuery;
+});
+if(!filtered.length){
+tbody.innerHTML="<tr><td colspan='5'>Keine passenden Verben gefunden.</td></tr>";
+return;
+}
+tbody.innerHTML=filtered.map(v=>`
+<tr>
+<td><b>${v[0]}</b></td>
+<td>${v[1]}</td>
+<td>${v[2]}</td>
+<td>${v[3]}</td>
+<td>${v[4]}</td>
+</tr>
+`).join("");
+}
+
+function startVerbQuiz(grade){
+const box=document.getElementById("verbQuizBox");
+if(!box)return;
+let round=0,maxRounds=5,score=0;
+
+function nextRound(){
+if(round>=maxRounds){
+learningPoints+=score;
+const key=grade+"-Englisch-verb-quiz";
+if(!completed.includes(key))completed.push(key);
+localStorage.setItem("learningPoints",learningPoints);
+localStorage.setItem("completedLessons",JSON.stringify(completed));
 updateLearningStats();
+box.innerHTML=`
+<div class="card">
+<h3>🎉 Verb-Quiz beendet!</h3>
+<p>Du hast <b>${score}</b> Punkte erreicht (${score/10} von ${maxRounds} richtig).</p>
+<button onclick="startVerbQuiz('${grade}')">Nochmal spielen</button>
+</div>
+`;
+return;
+}
+
+const target=englishVerbs[Math.floor(Math.random()*englishVerbs.length)];
+const options=[target];
+while(options.length<4){
+const candidate=englishVerbs[Math.floor(Math.random()*englishVerbs.length)];
+if(!options.some(o=>o[0]===candidate[0]))options.push(candidate);
+}
+options.sort(()=>Math.random()-0.5);
+
+box.innerHTML=`
+<div class="card">
+<p class="small">Aufgabe ${round+1} von ${maxRounds}</p>
+<h3>Was sind Simple Past und Past Participle von „${target[0]}“ (${target[3]})?</h3>
+<div id="verbOptions"></div>
+</div>
+`;
+
+const optWrap=document.getElementById("verbOptions");
+options.forEach(opt=>{
+const btn=document.createElement("button");
+btn.className="answer";
+btn.textContent=`${opt[1]} – ${opt[2]}`;
+btn.onclick=()=>{
+const ok=opt[0]===target[0];
+if(ok)score+=10;
+box.innerHTML=`
+<div class="card">
+<h3>${ok?"✅ Richtig! +10 Punkte":"❌ Nicht ganz!"}</h3>
+<p><b>${target[0]}</b> – <b>${target[1]}</b> – <b>${target[2]}</b> (${target[3]}, ${target[4]})</p>
+<button id="nextVerbBtn">Weiter</button>
+</div>
+`;
+document.getElementById("nextVerbBtn").onclick=()=>{round++;nextRound();};
+};
+optWrap.appendChild(btn);
+});
+}
+nextRound();
 }
 
 renderSubjects();
 updateLearningStats();
-
 </script>
 </body>
 </html>
