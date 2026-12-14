@@ -51,12 +51,21 @@ user-select:none;
 display:flex;
 align-items:center;
 justify-content:center;
-font-size:clamp(22px,4.2vw,36px);
+font-size:clamp(24px,4.4vw,38px);
+line-height:1;
 cursor:pointer;
 position:relative;
 }
-.sq.light{background:#cfd8ea;color:#101522}
+.sq.light{background:#b8c6de;color:#101522}
 .sq.dark{background:#465b82;color:#ffffff}
+.sq.piece-white{
+color:#ffffff;
+text-shadow:0 0 2px #000000,0 2px 4px rgba(0,0,0,0.85);
+}
+.sq.piece-black{
+color:#090c12;
+text-shadow:0 0 2px rgba(255,255,255,0.65),0 1px 2px rgba(0,0,0,0.6);
+}
 .sq.selected{outline:3px solid #ffeb3b;outline-offset:-3px;z-index:2}
 .sq.last-move{box-shadow:inset 0 0 0 3px rgba(85,214,255,.75)}
 .sq.in-check{background:#d93848 !important;color:#fff !important}
@@ -425,7 +434,7 @@ return null;
 function isSquareAttacked(board,targetR,targetC,byColor){
 const opp=byColor;
 // Bauernangriffe
-const pawnDir=opp==="w"?-1:1; // von targetR aus rückwärts schauen, wo ein Bauer von opp stehen müsste
+const pawnDir=opp==="w"?-1:1;
 for(const dc of [-1,1]){
 const pr=targetR-pawnDir;
 const pc=targetC-dc;
@@ -492,19 +501,16 @@ if(type==="p"){
 const dir=color==="w"?-1:1;
 const startRow=color==="w"?6:1;
 const promoRow=color==="w"?0:7;
-// 1 vorwärts
 if(inBounds(r+dir,c)&&!board[r+dir][c]){
 if(r+dir===promoRow){
 for(const pr of ["q","r","b","n"])moves.push({from:{r,c},to:{r:r+dir,c},promo:pr});
 }else{
 moves.push({from:{r,c},to:{r:r+dir,c}});
 }
-// 2 vorwärts
 if(r===startRow&&inBounds(r+2*dir,c)&&!board[r+2*dir][c]){
 moves.push({from:{r,c},to:{r:r+2*dir,c},doublePawn:true});
 }
 }
-// Schlagen diagonal + En Passant
 for(const dc of [-1,1]){
 const nr=r+dir,nc=c+dc;
 if(!inBounds(nr,nc))continue;
@@ -553,7 +559,6 @@ moves.push({from:{r,c},to:{r:nr,c:nc}});
 }
 }
 }
-// Rochade
 if(!isInCheck(board,color)){
 const row=color==="w"?7:0;
 const kSide=color==="w"?castling.wK:castling.bK;
@@ -601,7 +606,6 @@ b[row][0]=null;
 
 b[move.to.r][move.to.c]=move.promo?(color+move.promo):piece;
 
-// Rochaderechte aktualisieren
 if(piece==="wk"){castling.wK=false;castling.wQ=false;}
 if(piece==="bk"){castling.bK=false;castling.bQ=false;}
 if(move.from.r===7&&move.from.c===0||move.to.r===7&&move.to.c===0)castling.wQ=false;
@@ -760,7 +764,6 @@ const clickedPiece=chessBoard[r][c];
 const matchingMove=legalMovesForSelected.find(m=>m.to.r===r&&m.to.c===c);
 
 if(matchingMove){
-// Falls es mehrere Promotions-Züge für dasselbe Zielfeld gibt, Auswahl anzeigen
 const promos=legalMovesForSelected.filter(m=>m.to.r===r&&m.to.c===c&&m.promo);
 if(promos.length>0){
 pendingPromotion=promos;
@@ -796,7 +799,6 @@ document.getElementById("promoBox").classList.add("hidden");
 executeMoveOnBoard(chosen);
 }
 
-// Bot-Logik (Schwarz = "b")
 function evaluateBoard(board){
 let score=0;
 for(let r=0;r<8;r++){
@@ -806,7 +808,6 @@ if(!p)continue;
 const color=p[0];
 const type=p[1];
 let val=PIECE_VALUES[type]||0;
-// Zentrum leicht bevorzugen
 const centerDist=Math.abs(3.5-r)+Math.abs(3.5-c);
 val+=(7-centerDist)*4;
 score+=(color==="b"?val:-val);
@@ -816,7 +817,6 @@ return score;
 }
 
 function chooseMediumChessMove(moves){
-// Bevorzugt Züge, die gegnerische Figuren schlagen
 const captureMoves=moves.filter(m=>{
 if(chessBoard[m.to.r][m.to.c])return true;
 if(m.enPassant)return true;
@@ -833,7 +833,7 @@ const color=isMax?"b":"w";
 const moves=getAllLegalMoves(board,color,castling,enPassant);
 if(moves.length===0){
 if(isInCheck(board,color))return isMax?-15000-depth:15000+depth;
-return 0; // Patt
+return 0;
 }
 if(depth===0)return evaluateBoard(board);
 
@@ -924,7 +924,10 @@ sq.classList.add("capture");
 }
 
 const p=chessBoard[r][c];
-if(p)sq.textContent=PIECE_GLYPHS[p]||"";
+if(p){
+sq.textContent=PIECE_GLYPHS[p]||"";
+sq.classList.add(p[0]==="w"?"piece-white":"piece-black");
+}
 sq.onclick=()=>handleChessSquareClick(r,c);
 el.appendChild(sq);
 }
@@ -1012,559 +1015,140 @@ questions:[
 "Deutsch":[
 {
 title:"Erörterung",
-summary:"Bei einer Erörterung setzt du dich mit einer Fragestellung auseinander. Du sammelst Argumente und begründest deine Meinung mit Beispielen.",
-example:"Ein Argument besteht aus Behauptung, Begründung und Beispiel.",
+summary:"Bei einer Erörterung setzt du dich mit einer Fragestellung auseinander, wägst Argumente ab und nimmst am Ende begründet Stellung.",
+example:"Aufbau: Einleitung, Argumente (oft steigernd), Gegenargumente + Widerlegung, Schluss mit Fazit.",
 questions:[
-{q:"Was gehört zu einem Argument?",a:["Nur eine Überschrift","Behauptung, Begründung und Beispiel","Nur ein Schluss","Nur eine Frage"],correct:1,explain:"Ein vollständiges Argument erklärt eine Behauptung und stützt sie mit einem Beispiel."}
+{q:"Was gehört typischerweise in den Schluss einer Erörterung?",a:["Ein Fazit und eine begründete Stellungnahme","Nur eine Aufzählung neuer Fakten","Die Inhaltsangabe eines Romans","Eine Reimanalyse"],correct:0,explain:"Im Schluss fasst du zusammen und ziehst ein klares Fazit zur Leitfrage."}
 ]
 },
 {
-title:"Kommasetzung",
-summary:"Kommas trennen unter anderem Nebensätze und Aufzählungen. Bei Nebensätzen steht vor dem Nebensatz normalerweise ein Komma.",
-example:"Ich bleibe zu Hause, weil ich lernen muss.",
+title:"Satzglieder & Zeichensetzung",
+summary:"Satzglieder lassen sich durch die Umstellprobe erkennen. Kommas trennen unter anderem Nebensätze und Aufzählungen.",
+example:"Weil es regnet, bleiben wir drinnen. (Nebensatz durch Komma getrennt)",
 questions:[
-{q:"Wo steht das Komma? Ich lerne ___ weil morgen eine Prüfung ist.",a:["Vor weil","Nach weil","Kein Komma","Am Satzende"],correct:0,explain:"Der Nebensatz beginnt mit weil und wird durch ein Komma abgetrennt."}
-]
-},
-{
-title:"Textanalyse",
-summary:"Bei einer Textanalyse untersuchst du Inhalt, Aufbau, Sprache und Wirkung eines Textes. Belege deine Aussagen mit Textstellen.",
-example:"Du kannst sprachliche Mittel, Erzählperspektive und Wortwahl untersuchen.",
-questions:[
-{q:"Wozu dienen Textbelege?",a:["Zum Verzieren","Zum Belegen deiner Aussagen","Zum Verlängern","Zum Ersetzen der Analyse"],correct:1,explain:"Textbelege zeigen, worauf deine Analyse-Aussage beruht."}
+{q:"Welche Probe hilft besonders gut, Satzglieder zu bestimmen?",a:["Umstellprobe","Reimprobe","Silbenprobe","Farbprobe"],correct:0,explain:"Mit der Umstellprobe siehst du, welche Wörter nur gemeinsam verschoben werden können."}
 ]
 }
 ],
 "Englisch":[
 {
-title:"Simple Past",
-summary:"Das Simple Past beschreibt abgeschlossene Handlungen in der Vergangenheit. Regelmäßige Verben bekommen meist -ed; unregelmäßige Verben haben eigene Formen.",
-example:"I played football yesterday. / She went to school.",
+title:"Simple Past & Present Perfect",
+summary:"Simple Past nutzt du für abgeschlossene Ereignisse in der Vergangenheit (oft mit Zeitangabe). Present Perfect verbindet Vergangenheit und Gegenwart.",
+example:"Simple Past: I visited Munich yesterday. Present Perfect: I have just finished my homework.",
 questions:[
-{q:"Was ist die Simple-Past-Form von go?",a:["goed","goes","went","going"],correct:2,explain:"Go ist unregelmäßig. Die Vergangenheitsform lautet went."}
-]
-},
-{
-title:"Present Perfect",
-summary:"Das Present Perfect wird mit have oder has und dem past participle gebildet.",
-example:"I have finished my homework. She has visited London.",
-questions:[
-{q:"Welche Form ist richtig?",a:["She have gone","She has gone","She gone","She is gone"],correct:1,explain:"Bei she verwendet man has + past participle."}
-]
-},
-{
-title:"If-clauses",
-summary:"If-Sätze beschreiben Bedingungen. Beim First Conditional steht im If-Satz Simple Present und im Hauptsatz will + Grundform.",
-example:"If it rains, I will stay at home.",
-questions:[
-{q:"Welche Form passt? If I study, I ___ pass.",a:["will","would have","am","was"],correct:0,explain:"Beim First Conditional steht im Hauptsatz will + Grundform."}
-]
-},
-{
-title:"Englische Verben – alle wichtigen Formen",
-type:"verbs",
-summary:"Lerne wichtige regelmäßige und unregelmäßige Verben mit Grundform, Simple Past, Past Participle und deutscher Übersetzung.",
-example:"go – went – gone = gehen"
-}
-],
-"Geschichte":[
-{
-title:"Industrialisierung",
-summary:"Die Industrialisierung veränderte Wirtschaft und Gesellschaft. Maschinen und Fabriken gewannen an Bedeutung. Viele Menschen zogen in Städte.",
-example:"Die Eisenbahn erleichterte den Transport von Menschen und Waren.",
-questions:[
-{q:"Was kennzeichnet die Industrialisierung?",a:["Weniger Maschinen","Fabrikarbeit und Maschinen","Nur Landwirtschaft","Keine Städte"],correct:1,explain:"Fabriken und Maschinen wurden zu wichtigen Merkmalen der Industrialisierung."}
-]
-},
-{
-title:"Weimarer Republik",
-summary:"Die Weimarer Republik war die erste parlamentarische Demokratie Deutschlands. Sie bestand von 1918/19 bis 1933 und hatte mit politischen und wirtschaftlichen Krisen zu kämpfen.",
-example:"Die Verfassung von 1919 legte die demokratische Ordnung fest.",
-questions:[
-{q:"Wann endete die Weimarer Republik?",a:["1918","1929","1933","1945"],correct:2,explain:"1933 wurde die demokratische Ordnung durch die nationalsozialistische Diktatur zerstört."}
-]
-}
-],
-"Geografie":[
-{
-title:"Globalisierung",
-summary:"Globalisierung bedeutet, dass Länder wirtschaftlich, politisch und kulturell stärker miteinander verbunden sind.",
-example:"Ein Smartphone kann aus Bauteilen hergestellt werden, die aus vielen Ländern kommen.",
-questions:[
-{q:"Was ist ein Beispiel für Globalisierung?",a:["Weltweiter Warenhandel","Nur lokaler Einkauf","Keine Kommunikation","Geschlossene Grenzen überall"],correct:0,explain:"Der weltweite Handel verbindet Unternehmen und Länder."}
-]
-},
-{
-title:"Klimazonen",
-summary:"Die Erde besitzt verschiedene Klimazonen. Sie unterscheiden sich unter anderem durch Temperatur und Niederschlag.",
-example:"In den Tropen ist es ganzjährig warm; in Polarregionen ist es sehr kalt.",
-questions:[
-{q:"Welche Zone ist typischerweise ganzjährig warm?",a:["Polarzone","Tropen","Subpolare Zone","Gemäßigte Zone"],correct:1,explain:"Die Tropen liegen rund um den Äquator und sind ganzjährig warm."}
-]
-}
-],
-"Biologie":[
-{
-title:"Genetik",
-summary:"Die DNA enthält Erbinformationen. Gene sind bestimmte Abschnitte der DNA.",
-example:"Die Erbinformation wird bei der Zellteilung weitergegeben.",
-questions:[
-{q:"Wo befindet sich bei menschlichen Zellen der größte Teil der DNA?",a:["Zellkern","Zellwand","Magen","Blutplasma"],correct:0,explain:"Der größte Teil der DNA befindet sich im Zellkern."}
-]
-},
-{
-title:"Ökosystem",
-summary:"Ein Ökosystem besteht aus Lebensraum und den darin lebenden Organismen sowie ihren Wechselwirkungen.",
-example:"Wald, See und Wiese sind Beispiele für Ökosysteme.",
-questions:[
-{q:"Was gehört zu einem Ökosystem?",a:["Nur Tiere","Lebensraum und Lebewesen","Nur Wasser","Nur Pflanzen"],correct:1,explain:"Ein Ökosystem umfasst biotische und abiotische Bestandteile."}
-]
-}
-],
-"Chemie":[
-{
-title:"Atombau",
-summary:"Ein Atom besteht aus Atomkern und Elektronenhülle. Im Kern befinden sich Protonen und Neutronen.",
-example:"Die Protonenzahl bestimmt, um welches chemische Element es sich handelt.",
-questions:[
-{q:"Welche Teilchen sind positiv geladen?",a:["Elektronen","Protonen","Neutronen","Alle gleich"],correct:1,explain:"Protonen tragen eine positive elektrische Ladung."}
-]
-},
-{
-title:"Chemische Reaktionen",
-summary:"Bei einer chemischen Reaktion werden Ausgangsstoffe in neue Stoffe umgewandelt. Atome werden neu angeordnet.",
-example:"Bei einer Verbrennung reagiert ein Stoff mit Sauerstoff.",
-questions:[
-{q:"Was entsteht bei einer chemischen Reaktion?",a:["Immer derselbe Stoff","Neue Stoffe","Keine Veränderung","Nur Wasser"],correct:1,explain:"Bei einer chemischen Reaktion entstehen Stoffe mit neuen Eigenschaften."}
-]
-}
-],
-"Physik":[
-{
-title:"Elektrischer Strom",
-summary:"Elektrischer Strom ist die gerichtete Bewegung elektrischer Ladungen. Die Stromstärke wird in Ampere gemessen.",
-example:"In einem einfachen Stromkreis fließt Strom, wenn der Stromkreis geschlossen ist.",
-questions:[
-{q:"In welcher Einheit misst man Stromstärke?",a:["Volt","Watt","Ampere","Meter"],correct:2,explain:"Die Einheit der Stromstärke ist Ampere (A)."}
-]
-},
-{
-title:"Kraft und Bewegung",
-summary:"Kräfte können Körper beschleunigen, abbremsen oder verformen.",
-example:"Eine Kraft wird in Newton gemessen.",
-questions:[
-{q:"In welcher Einheit wird Kraft gemessen?",a:["Joule","Newton","Watt","Volt"],correct:1,explain:"Die Einheit der Kraft ist Newton (N)."}
-]
-}
-],
-"Wirtschaft und Beruf":[
-{
-title:"Bewerbung",
-summary:"Eine Bewerbung besteht häufig aus Anschreiben, Lebenslauf und Anlagen. Sie soll zeigen, warum du für eine Stelle geeignet bist.",
-example:"Ein Lebenslauf enthält persönliche Kontaktdaten, Schulbildung und praktische Erfahrungen.",
-questions:[
-{q:"Was gehört typischerweise in einen Lebenslauf?",a:["Schulbildung","Passwörter","Private Chats","Spielstände"],correct:0,explain:"Schulbildung ist ein wichtiger Bestandteil des Lebenslaufs."}
-]
-},
-{
-title:"Verbraucher und Verträge",
-summary:"Verträge begründen Rechte und Pflichten. Vor einem Vertragsabschluss sollte man Preise, Laufzeit und Bedingungen prüfen.",
-example:"Bei einem Handyvertrag sind monatliche Kosten und Vertragslaufzeit wichtig.",
-questions:[
-{q:"Was sollte man vor einem Vertragsabschluss prüfen?",a:["Nur die Farbe","Kosten und Laufzeit","Nur die Werbung","Nichts"],correct:1,explain:"Kosten und Laufzeit gehören zu den wichtigen Vertragsbedingungen."}
-]
-}
-],
-"Politik und Gesellschaft":[
-{
-title:"Demokratie",
-summary:"In einer Demokratie können Bürgerinnen und Bürger politisch mitbestimmen. Wahlen und Grundrechte sind wichtige Bestandteile.",
-example:"Bei einer Wahl können Wahlberechtigte ihre Stimme abgeben.",
-questions:[
-{q:"Was ist ein Merkmal einer Demokratie?",a:["Freie Wahlen","Keine Grundrechte","Nur eine Meinung","Keine Mitbestimmung"],correct:0,explain:"Freie Wahlen sind ein wichtiges demokratisches Prinzip."}
-]
-}
-],
-"Informatik":[
-{
-title:"Algorithmen",
-summary:"Ein Algorithmus ist eine eindeutige Schrittfolge zur Lösung eines Problems.",
-example:"Ein Rezept kann als Algorithmus verstanden werden: Es beschreibt einzelne Schritte.",
-questions:[
-{q:"Was beschreibt ein Algorithmus?",a:["Eine Schrittfolge","Ein Zufall","Ein Bild","Eine Farbe"],correct:0,explain:"Ein Algorithmus beschreibt geordnete Schritte zur Lösung einer Aufgabe."}
+{q:"Welche Zeitform passt zu 'last weekend'?",a:["Simple Past","Present Continuous","Future Will","Imperative"],correct:0,explain:"'Last weekend' ist ein abgeschlossener Zeitpunkt in der Vergangenheit -> Simple Past."}
 ]
 }
 ]
 };
 
-let activeSubject="";
-let learningPoints=Number(localStorage.getItem("learningPoints")||0);
-let completed=JSON.parse(localStorage.getItem("completedLessons")||"[]");
+let completedLessons=JSON.parse(localStorage.getItem("completedLessons")||"[]");
+let learningPoints=Number(localStorage.getItem("learningPoints")||"0");
+let currentSubject=null;
+
+function saveLearningStats(){
+localStorage.setItem("completedLessons",JSON.stringify(completedLessons));
+localStorage.setItem("learningPoints",String(learningPoints));
+updateLearningStats();
+}
 
 function updateLearningStats(){
+document.getElementById("completedCount").textContent=completedLessons.length;
 document.getElementById("learningPoints").textContent=learningPoints;
-document.getElementById("completedCount").textContent=completed.length;
 }
 
 function onGradeChange(){
-const grade=document.getElementById("grade").value;
-if(activeSubject&&!document.getElementById("lessonArea").classList.contains("hidden")){
-openSubject(activeSubject,grade);
-}else{
+backSubjects();
 renderSubjects();
-}
 }
 
 function renderSubjects(){
-const query=document.getElementById("lessonSearch").value.toLowerCase();
+const query=(document.getElementById("lessonSearch").value||"").trim().toLowerCase();
 const grade=document.getElementById("grade").value;
 const container=document.getElementById("subjects");
 container.innerHTML="";
-document.getElementById("lessonArea").classList.add("hidden");
-container.classList.remove("hidden");
-activeSubject="";
 
-Object.keys(subjectsData).forEach(subject=>{
-const topics=subjectsData[subject].filter(t=>(subject+" "+t.title+" "+t.summary).toLowerCase().includes(query));
-if(!topics.length)return;
+Object.keys(subjectsData).forEach(subj=>{
+const topics=subjectsData[subj];
+const matchesSubj=subj.toLowerCase().includes(query);
+const matchingTopics=topics.filter(t=>
+matchesSubj||
+t.title.toLowerCase().includes(query)||
+t.summary.toLowerCase().includes(query)
+);
+if(query&&matchingTopics.length===0)return;
 
-const card=document.createElement("div");
-card.className="subject";
-card.innerHTML="<h3>"+subject+"</h3><p>"+topics.length+" Lernbereiche</p>";
-const b=document.createElement("button");
-b.textContent="Fach öffnen";
-b.onclick=()=>openSubject(subject,grade);
-card.appendChild(b);
-container.appendChild(card);
+const div=document.createElement("div");
+div.className="subject";
+div.innerHTML=`<h3>${subj}</h3><p class="small">${grade} · ${matchingTopics.length} Thema/Themen</p><button onclick="openSubject('${subj.replace(/'/g,"\\'")}')">Öffnen</button>`;
+container.appendChild(div);
 });
-if(!container.children.length)container.innerHTML="<p>Kein Fach gefunden.</p>";
 }
 
-function openSubject(subject,grade){
-activeSubject=subject;
-document.getElementById("subjects").classList.add("hidden");
-document.getElementById("lessonArea").classList.remove("hidden");
+function openSubject(subj){
+currentSubject=subj;
+const grade=document.getElementById("grade").value;
+const topics=subjectsData[subj]||[];
+const area=document.getElementById("lessonArea");
 const content=document.getElementById("lessonContent");
-content.innerHTML="<h2>"+subject+" – "+grade+" Bayern</h2>";
-subjectsData[subject].forEach((topic,index)=>{
-const div=document.createElement("div");
-div.className="lesson";
-div.innerHTML="<h3>"+topic.title+"</h3><p>"+topic.summary+"</p><p><b>Beispiel:</b> "+topic.example+"</p>";
-const b=document.createElement("button");
-b.textContent=topic.type==="verbs"?"Verben lernen":"Übung starten";
-b.onclick=()=>topic.type==="verbs"?openVerbTrainer(grade):startExercise(subject,index,grade);
-div.appendChild(b);
-content.appendChild(div);
+area.classList.remove("hidden");
+
+let html=`<h3>${subj} (${grade})</h3>`;
+topics.forEach((topic,tIdx)=>{
+const lessonKey=`${grade}:${subj}:${topic.title}`;
+const done=completedLessons.includes(lessonKey);
+html+=`<div class="lesson">
+<h4>${topic.title} ${done?"✅":""}</h4>
+<p>${topic.summary}</p>
+<p class="small"><b>${topic.example}</b></p>`;
+
+topic.questions.forEach((item,qIdx)=>{
+const fbId=`fb-${tIdx}-${qIdx}`;
+html+=`<div style="margin-top:10px">
+<p><b>Frage ${qIdx+1}:</b> ${item.q}</p>`;
+item.a.forEach((ans,aIdx)=>{
+html+=`<button class="answer" onclick="checkLessonAnswer('${lessonKey.replace(/'/g,"\\'")}','${fbId}',${aIdx===item.correct},'${item.explain.replace(/'/g,"\\'")}')">${ans}</button>`;
 });
+html+=`<p id="${fbId}" class="small"></p></div>`;
+});
+
+html+=`</div>`;
+});
+
+content.innerHTML=html;
+area.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function checkLessonAnswer(lessonKey,fbId,isCorrect,explain){
+const fb=document.getElementById(fbId);
+if(isCorrect){
+fb.innerHTML=`<span style="color:#21bd83"><b>Richtig!</b> ${explain}</span>`;
+if(!completedLessons.includes(lessonKey)){
+completedLessons.push(lessonKey);
+learningPoints+=10;
+saveLearningStats();
+}
+}else{
+fb.innerHTML=`<span style="color:#ff6b6b"><b>Nicht ganz.</b> Versuch es noch einmal! (${explain})</span>`;
+}
 }
 
 function backSubjects(){
-activeSubject="";
+currentSubject=null;
 document.getElementById("lessonArea").classList.add("hidden");
-document.getElementById("subjects").classList.remove("hidden");
-renderSubjects();
-}
-
-function startExercise(subject,index,grade){
-const topic=subjectsData[subject][index];
-const content=document.getElementById("lessonContent");
-content.innerHTML="<h2>"+topic.title+"</h2><p>"+topic.summary+"</p>";
-let questionIndex=0,points=0;
-
-function showQuestion(){
-if(questionIndex>=topic.questions.length){
-learningPoints+=points;
-const lessonKey=grade+"-"+subject+"-"+index;
-if(!completed.includes(lessonKey)){
-completed.push(lessonKey);
-}
-localStorage.setItem("learningPoints",learningPoints);
-localStorage.setItem("completedLessons",JSON.stringify(completed));
-updateLearningStats();
-content.innerHTML="<h2>🎉 Übung beendet!</h2><p>Du hast "+points+" Punkte gesammelt.</p><button id='backExercise'>Zurück zum Fach</button>";
-document.getElementById("backExercise").onclick=()=>openSubject(subject,grade);
-return;
-}
-const q=topic.questions[questionIndex];
-content.innerHTML="<h2>"+topic.title+"</h2><p>Frage "+(questionIndex+1)+" von "+topic.questions.length+"</p><h3>"+q.q+"</h3>";
-q.a.forEach((answer,i)=>{
-const b=document.createElement("button");
-b.className="answer";
-b.textContent=String.fromCharCode(65+i)+": "+answer;
-b.onclick=()=>{
-if(i===q.correct){
-points+=10;
-content.innerHTML="<h3>✅ Richtig! +10 Punkte</h3><p>"+q.explain+"</p>";
-}else{
-content.innerHTML="<h3>❌ Leider falsch.</h3><p>"+q.explain+"</p>";
-}
-const next=document.createElement("button");
-next.textContent="Weiter";
-next.onclick=()=>{questionIndex++;showQuestion();};
-content.appendChild(next);
-};
-content.appendChild(b);
-});
-}
-showQuestion();
+document.getElementById("lessonContent").innerHTML="";
 }
 
 function resetLearning(){
+completedLessons=[];
 learningPoints=0;
-completed=[];
-localStorage.removeItem("learningPoints");
-localStorage.removeItem("completedLessons");
-updateLearningStats();
-}
-
-// ================= ENGLISCHE VERBEN =================
-const englishVerbs=[
-["be","was/were","been","sein","unregelmäßig"],
-["become","became","become","werden","unregelmäßig"],
-["begin","began","begun","beginnen","unregelmäßig"],
-["bite","bit","bitten","beißen","unregelmäßig"],
-["blow","blew","blown","blasen","unregelmäßig"],
-["break","broke","broken","brechen","unregelmäßig"],
-["bring","brought","brought","bringen","unregelmäßig"],
-["build","built","built","bauen","unregelmäßig"],
-["buy","bought","bought","kaufen","unregelmäßig"],
-["catch","caught","caught","fangen","unregelmäßig"],
-["choose","chose","chosen","wählen","unregelmäßig"],
-["come","came","come","kommen","unregelmäßig"],
-["cost","cost","cost","kosten","unregelmäßig"],
-["cut","cut","cut","schneiden","unregelmäßig"],
-["do","did","done","machen/tun","unregelmäßig"],
-["draw","drew","drawn","zeichnen","unregelmäßig"],
-["drink","drank","drunk","trinken","unregelmäßig"],
-["drive","drove","driven","fahren","unregelmäßig"],
-["eat","ate","eaten","essen","unregelmäßig"],
-["fall","fell","fallen","fallen","unregelmäßig"],
-["feel","felt","felt","fühlen","unregelmäßig"],
-["fight","fought","fought","kämpfen","unregelmäßig"],
-["find","found","found","finden","unregelmäßig"],
-["fly","flew","flown","fliegen","unregelmäßig"],
-["forget","forgot","forgotten","vergessen","unregelmäßig"],
-["get","got","got/gotten","bekommen","unregelmäßig"],
-["give","gave","given","geben","unregelmäßig"],
-["go","went","gone","gehen","unregelmäßig"],
-["grow","grew","grown","wachsen","unregelmäßig"],
-["have","had","had","haben","unregelmäßig"],
-["hear","heard","heard","hören","unregelmäßig"],
-["hide","hid","hidden","verstecken","unregelmäßig"],
-["hit","hit","hit","treffen","unregelmäßig"],
-["hold","held","held","halten","unregelmäßig"],
-["hurt","hurt","hurt","verletzen/wehtun","unregelmäßig"],
-["keep","kept","kept","behalten","unregelmäßig"],
-["know","knew","known","wissen/kennen","unregelmäßig"],
-["leave","left","left","verlassen","unregelmäßig"],
-["lend","lent","lent","leihen","unregelmäßig"],
-["let","let","let","lassen","unregelmäßig"],
-["lose","lost","lost","verlieren","unregelmäßig"],
-["make","made","made","machen","unregelmäßig"],
-["mean","meant","meant","bedeuten","unregelmäßig"],
-["meet","met","met","treffen","unregelmäßig"],
-["pay","paid","paid","bezahlen","unregelmäßig"],
-["put","put","put","legen/stellen","unregelmäßig"],
-["read","read","read","lesen","unregelmäßig"],
-["ride","rode","ridden","reiten/fahren","unregelmäßig"],
-["ring","rang","rung","klingeln","unregelmäßig"],
-["run","ran","run","rennen","unregelmäßig"],
-["say","said","said","sagen","unregelmäßig"],
-["see","saw","seen","sehen","unregelmäßig"],
-["sell","sold","sold","verkaufen","unregelmäßig"],
-["send","sent","sent","senden","unregelmäßig"],
-["set","set","set","setzen","unregelmäßig"],
-["shake","shook","shaken","schütteln","unregelmäßig"],
-["shine","shone","shone","scheinen","unregelmäßig"],
-["shoot","shot","shot","schießen","unregelmäßig"],
-["show","showed","shown","zeigen","unregelmäßig"],
-["shut","shut","shut","schließen","unregelmäßig"],
-["sing","sang","sung","singen","unregelmäßig"],
-["sit","sat","sat","sitzen","unregelmäßig"],
-["sleep","slept","slept","schlafen","unregelmäßig"],
-["speak","spoke","spoken","sprechen","unregelmäßig"],
-["spend","spent","spent","ausgeben/verbringen","unregelmäßig"],
-["stand","stood","stood","stehen","unregelmäßig"],
-["steal","stole","stolen","stehlen","unregelmäßig"],
-["swim","swam","swum","schwimmen","unregelmäßig"],
-["take","took","taken","nehmen","unregelmäßig"],
-["teach","taught","taught","unterrichten","unregelmäßig"],
-["tell","told","told","erzählen","unregelmäßig"],
-["think","thought","thought","denken","unregelmäßig"],
-["throw","threw","thrown","werfen","unregelmäßig"],
-["understand","understood","understood","verstehen","unregelmäßig"],
-["wake","woke","woken","aufwachen","unregelmäßig"],
-["wear","wore","worn","tragen","unregelmäßig"],
-["win","won","won","gewinnen","unregelmäßig"],
-["write","wrote","written","schreiben","unregelmäßig"],
-
-["accept","accepted","accepted","akzeptieren","regelmäßig"],
-["answer","answered","answered","antworten","regelmäßig"],
-["ask","asked","asked","fragen","regelmäßig"],
-["believe","believed","believed","glauben","regelmäßig"],
-["call","called","called","anrufen/rufen","regelmäßig"],
-["change","changed","changed","ändern","regelmäßig"],
-["clean","cleaned","cleaned","putzen","regelmäßig"],
-["close","closed","closed","schließen","regelmäßig"],
-["cook","cooked","cooked","kochen","regelmäßig"],
-["dance","danced","danced","tanzen","regelmäßig"],
-["decide","decided","decided","entscheiden","regelmäßig"],
-["enjoy","enjoyed","enjoyed","genießen","regelmäßig"],
-["explain","explained","explained","erklären","regelmäßig"],
-["finish","finished","finished","beenden","regelmäßig"],
-["help","helped","helped","helfen","regelmäßig"],
-["hope","hoped","hoped","hoffen","regelmäßig"],
-["invite","invited","invited","einladen","regelmäßig"],
-["jump","jumped","jumped","springen","regelmäßig"],
-["like","liked","liked","mögen","regelmäßig"],
-["listen","listened","listened","zuhören","regelmäßig"],
-["live","lived","lived","leben/wohnen","regelmäßig"],
-["look","looked","looked","schauen","regelmäßig"],
-["love","loved","loved","lieben","regelmäßig"],
-["move","moved","moved","bewegen/umziehen","regelmäßig"],
-["need","needed","needed","brauchen","regelmäßig"],
-["open","opened","opened","öffnen","regelmäßig"],
-["paint","painted","painted","malen","regelmäßig"],
-["play","played","played","spielen","regelmäßig"],
-["start","started","started","starten","regelmäßig"],
-["stay","stayed","stayed","bleiben","regelmäßig"],
-["stop","stopped","stopped","anhalten/stoppen","regelmäßig"],
-["study","studied","studied","lernen/studieren","regelmäßig"],
-["talk","talked","talked","sprechen/reden","regelmäßig"],
-["travel","traveled","traveled","reisen","regelmäßig"],
-["try","tried","tried","versuchen","regelmäßig"],
-["visit","visited","visited","besuchen","regelmäßig"],
-["wait","waited","waited","warten","regelmäßig"],
-["walk","walked","walked","gehen/spazieren","regelmäßig"],
-["want","wanted","wanted","wollen","regelmäßig"],
-["wash","washed","washed","waschen","regelmäßig"],
-["watch","watched","watched","anschauen","regelmäßig"],
-["work","worked","worked","arbeiten","regelmäßig"]
-];
-
-function openVerbTrainer(grade){
-const content=document.getElementById("lessonContent");
-content.innerHTML=`
-<h2>Englische Verben – ${grade} Bayern</h2>
-<p>Durchsuche die Tabelle, filtere nach Typ oder teste dein Wissen im Mini-Quiz.</p>
-<div class="toolbar">
-<input id="verbFilter" type="search" placeholder="Verb oder Bedeutung suchen..." oninput="renderVerbTable()">
-<select id="verbType" onchange="renderVerbTable()">
-<option value="all">Alle Verben</option>
-<option value="unregelmäßig">Nur unregelmäßige</option>
-<option value="regelmäßig">Nur regelmäßige</option>
-</select>
-<button onclick="startVerbQuiz('${grade}')">🎯 Verb-Quiz starten</button>
-<button onclick="openSubject('Englisch','${grade}')">⬅️ Zurück zu Englisch</button>
-</div>
-<div id="verbQuizBox"></div>
-<div class="verb-table-wrap">
-<table>
-<thead>
-<tr>
-<th>Grundform</th>
-<th>Simple Past</th>
-<th>Past Participle</th>
-<th>Deutsch</th>
-<th>Typ</th>
-</tr>
-</thead>
-<tbody id="verbTableBody"></tbody>
-</table>
-</div>
-`;
-renderVerbTable();
-}
-
-function renderVerbTable(){
-const q=(document.getElementById("verbFilter")?.value||"").toLowerCase();
-const type=document.getElementById("verbType")?.value||"all";
-const tbody=document.getElementById("verbTableBody");
-if(!tbody)return;
-const filtered=englishVerbs.filter(v=>{
-const matchesType=type==="all"||v[4]===type;
-const matchesQuery=v.join(" ").toLowerCase().includes(q);
-return matchesType&&matchesQuery;
-});
-if(!filtered.length){
-tbody.innerHTML="<tr><td colspan='5'>Keine passenden Verben gefunden.</td></tr>";
-return;
-}
-tbody.innerHTML=filtered.map(v=>`
-<tr>
-<td><b>${v[0]}</b></td>
-<td>${v[1]}</td>
-<td>${v[2]}</td>
-<td>${v[3]}</td>
-<td>${v[4]}</td>
-</tr>
-`).join("");
-}
-
-function startVerbQuiz(grade){
-const box=document.getElementById("verbQuizBox");
-if(!box)return;
-let round=0,maxRounds=5,score=0;
-
-function nextRound(){
-if(round>=maxRounds){
-learningPoints+=score;
-const key=grade+"-Englisch-verb-quiz";
-if(!completed.includes(key))completed.push(key);
-localStorage.setItem("learningPoints",learningPoints);
-localStorage.setItem("completedLessons",JSON.stringify(completed));
-updateLearningStats();
-box.innerHTML=`
-<div class="card">
-<h3>🎉 Verb-Quiz beendet!</h3>
-<p>Du hast <b>${score}</b> Punkte erreicht (${score/10} von ${maxRounds} richtig).</p>
-<button onclick="startVerbQuiz('${grade}')">Nochmal spielen</button>
-</div>
-`;
-return;
-}
-
-const target=englishVerbs[Math.floor(Math.random()*englishVerbs.length)];
-const options=[target];
-while(options.length<4){
-const candidate=englishVerbs[Math.floor(Math.random()*englishVerbs.length)];
-if(!options.some(o=>o[0]===candidate[0]))options.push(candidate);
-}
-options.sort(()=>Math.random()-0.5);
-
-box.innerHTML=`
-<div class="card">
-<p class="small">Aufgabe ${round+1} von ${maxRounds}</p>
-<h3>Was sind Simple Past und Past Participle von „${target[0]}“ (${target[3]})?</h3>
-<div id="verbOptions"></div>
-</div>
-`;
-
-const optWrap=document.getElementById("verbOptions");
-options.forEach(opt=>{
-const btn=document.createElement("button");
-btn.className="answer";
-btn.textContent=`${opt[1]} – ${opt[2]}`;
-btn.onclick=()=>{
-const ok=opt[0]===target[0];
-if(ok)score+=10;
-box.innerHTML=`
-<div class="card">
-<h3>${ok?"✅ Richtig! +10 Punkte":"❌ Nicht ganz!"}</h3>
-<p><b>${target[0]}</b> – <b>${target[1]}</b> – <b>${target[2]}</b> (${target[3]}, ${target[4]})</p>
-<button id="nextVerbBtn">Weiter</button>
-</div>
-`;
-document.getElementById("nextVerbBtn").onclick=()=>{round++;nextRound();};
-};
-optWrap.appendChild(btn);
-});
-}
-nextRound();
+saveLearningStats();
+if(currentSubject)openSubject(currentSubject);
 }
 
 renderSubjects();
 updateLearningStats();
 </script>
+
 </body>
 </html>
