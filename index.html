@@ -168,36 +168,19 @@ a { color: #91a5ff; }
   <canvas id="canvas" width="400" height="400"></canvas>
   <p>
     <button onclick="startSnake()">Start / Neustart</button>
-    const buttons = {
-  up: document.getElementById("up"),
-  down: document.getElementById("down"),
-  left: document.getElementById("left"),
-  right: document.getElementById("right")
-};
+  
+<div class="controls">
+  <button id="restart">Start / Neustart</button>
 
-function move(direction) {
-  if (direction === "up" && currentDirection !== "down") {
-    nextDirection = "up";
-  }
-  if (direction === "down" && currentDirection !== "up") {
-    nextDirection = "down";
-  }
-  if (direction === "left" && currentDirection !== "right") {
-    nextDirection = "left";
-  }
-  if (direction === "right" && currentDirection !== "left") {
-    nextDirection = "right";
-  }
-}
-
-Object.entries(buttons).forEach(([direction, button]) => {
-  if (!button) return;
-
-  button.addEventListener("pointerdown", (event) => {
-    event.preventDefault();
-    move(direction);
-  });
-});
+  <div class="arrows">
+    <button id="up">⬆️</button>
+    <div class="arrow-row">
+      <button id="left">⬅️</button>
+      <button id="down">⬇️</button>
+      <button id="right">➡️</button>
+    </div>
+  </div>
+</div>
 
   <div class="game">
     <h3>🏆 Deine Rangliste</h3>
