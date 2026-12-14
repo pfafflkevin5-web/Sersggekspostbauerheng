@@ -8,618 +8,664 @@
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#101522;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- background:#202c42;
- text-align:center;
- padding:25px 10px;
-}
-header h1{color:#55d6ff;margin:0;font-size:32px}
-nav{
- display:flex;
- flex-wrap:wrap;
- justify-content:center;
- gap:8px;
- padding:15px;
- background:#202c42;
-}
-button{
- background:#536dfe;
- color:white;
- border:0;
- border-radius:9px;
- padding:12px 16px;
- font-size:15px;
- cursor:pointer;
- margin:3px;
-}
+body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}
+header{background:#202c42;text-align:center;padding:25px 10px}
+header h1{color:#55d6ff;margin:0;font-size:30px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:13px;background:#182338;position:sticky;top:0;z-index:10}
+button{background:#536dfe;color:white;border:0;border-radius:9px;padding:11px 15px;cursor:pointer;margin:3px}
 button:hover{background:#4055d6}
-button:disabled{opacity:.6;cursor:not-allowed}
-main{max-width:950px;margin:auto;padding:18px}
-section{
- display:none;
- background:#202c42;
- padding:25px;
- margin:15px 0;
- border-radius:12px;
- text-align:center;
-}
+button:disabled{opacity:.5}
+main{max-width:1000px;margin:auto;padding:15px}
+section{display:none;background:#202c42;padding:22px;margin:14px 0;border-radius:13px}
 section.active{display:block}
 h2{color:#55d6ff}
-input{
- padding:13px;
- border:0;
- border-radius:8px;
- font-size:16px;
- max-width:100%;
-}
-.searchbox{
- display:flex;
- gap:8px;
- max-width:600px;
- margin:20px auto;
-}
-.searchbox input{flex:1;min-width:0}
-canvas{
- background:#080d16;
- border:3px solid #536dfe;
- max-width:100%;
- height:auto;
- display:block;
- margin:auto;
-}
-.controls{
- display:grid;
- grid-template-columns:repeat(3,55px);
- gap:5px;
- justify-content:center;
- margin:15px auto;
-}
-.controls button{height:45px;padding:5px}
-#board{
- display:grid;
- grid-template-columns:repeat(3,85px);
- gap:7px;
- justify-content:center;
- margin:20px auto;
-}
-.cell{
- height:85px;
- font-size:32px;
- padding:0;
- margin:0;
-}
+h3{color:#9edfff}
+input,select{padding:12px;border:0;border-radius:8px;margin:5px;max-width:100%}
+.card{background:#293951;padding:15px;border-radius:10px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.subject{background:#293951;padding:15px;border-radius:10px;text-align:center}
+.subject button{width:100%}
 .small{color:#bdc8dc;font-size:13px}
-footer{text-align:center;padding:25px;color:#aaa}
+canvas{display:block;background:#080d16;border:3px solid #536dfe;max-width:100%;margin:auto}
+.controls{display:grid;grid-template-columns:repeat(3,55px);gap:5px;justify-content:center}
+.controls button{height:45px;padding:5px}
+#board{display:grid;grid-template-columns:repeat(3,85px);gap:7px;justify-content:center;margin:20px auto}
+.cell{height:85px;font-size:32px;padding:0;margin:0}
+.searchbox{display:flex;gap:5px;max-width:600px;margin:20px auto}
+.searchbox input{flex:1;min-width:0}
+.lesson{background:#293951;border-radius:10px;padding:17px;margin:12px 0}
+.answer{display:block;width:100%;text-align:left;margin:6px 0}
+footer{text-align:center;color:#aaa;padding:25px}
 a{color:#55d6ff}
+.hidden{display:none}
 </style>
 </head>
 
 <body>
 
 <header>
- <h1>🌐 Sersggekspostbauer</h1>
- <p>Willkommen auf meiner Website!</p>
+<h1>🌐 Sersggekspostbauer</h1>
+<p>Spielen, Lernen und Spaß haben!</p>
 </header>
 
 <nav>
- <button onclick="showPage('home')">Startseite</button>
- <button onclick="showPage('googlePage')">🔎 Google</button>
- <button onclick="showPage('snakePage')">🐍 Snake</button>
- <button onclick="showPage('ticPage')">⭕ Tic-Tac-Toe</button>
- <button onclick="showPage('clickPage')">⚡ Klick-Spiel</button>
- <button onclick="showPage('rankPage')">🏆 Rangliste</button>
- <button onclick="showPage('youtubePage')">▶️ YouTube</button>
+<button onclick="showPage('home')">🏠 Start</button>
+<button onclick="showPage('google')">🔎 Google</button>
+<button onclick="showPage('snake')">🐍 Snake</button>
+<button onclick="showPage('tic')">⭕ Tic-Tac-Toe</button>
+<button onclick="showPage('click')">⚡ Klick-Spiel</button>
+<button onclick="showPage('rank')">🏆 Rangliste</button>
+<button onclick="showPage('youtube')">▶️ YouTube</button>
+<button onclick="showPage('learn')">📚 Lernen</button>
 </nav>
 
 <main>
 
-<!-- STARTSEITE -->
+<!-- START -->
 <section id="home" class="active">
- <h2>Willkommen!</h2>
- <p>Spiele Snake, Tic-Tac-Toe oder teste deine Klickgeschwindigkeit.</p>
- <h3>🎮 Viel Spaß!</h3>
- <button onclick="showPage('googlePage')">Google öffnen</button>
- <button onclick="showPage('snakePage')">Snake spielen</button>
+<h2>Willkommen auf Sersggekspostbauer!</h2>
+<p>Deine Website zum Spielen, Suchen und Lernen.</p>
+<div class="grid">
+<div class="card"><h3>🎮 Spiele</h3><button onclick="showPage('snake')">Spiele öffnen</button></div>
+<div class="card"><h3>🔎 Google</h3><button onclick="showPage('google')">Suchen</button></div>
+<div class="card"><h3>📚 Lernen</h3><button onclick="showPage('learn')">Lernbereich öffnen</button></div>
+<div class="card"><h3>▶️ YouTube</h3><button onclick="showPage('youtube')">Kanal besuchen</button></div>
+</div>
 </section>
 
 <!-- GOOGLE -->
-<section id="googlePage">
- <h2>🔎 Google-Suche</h2>
- <p>Was möchtest du suchen?</p>
-
- <form class="searchbox"
- action="https://www.google.com/search"
- method="GET"
- target="_blank">
-  <input type="search" name="q"
-  placeholder="Bei Google suchen..." required>
-  <button type="submit">Suchen</button>
- </form>
-
- <p class="small">Die Suchergebnisse werden bei Google geöffnet.</p>
+<section id="google">
+<h2>🔎 Google-Suche</h2>
+<p>Was möchtest du suchen?</p>
+<form class="searchbox" action="https://www.google.com/search" method="GET" target="_blank">
+<input name="q" type="search" placeholder="Bei Google suchen..." required>
+<button type="submit">Suchen</button>
+</form>
 </section>
 
 <!-- SNAKE -->
-<section id="snakePage">
- <h2>🐍 Snake</h2>
- <p>Punkte: <strong id="score">0</strong></p>
-
- <canvas id="snakeCanvas" width="400" height="400"></canvas>
-
- <p>
-  <button onclick="startSnake()">Start / Neustart</button>
- </p>
-
- <div class="controls">
-  <span></span>
-  <button onclick="setDirection(0,-1)">⬆️</button>
-  <span></span>
-  <button onclick="setDirection(-1,0)">⬅️</button>
-  <button onclick="setDirection(0,1)">⬇️</button>
-  <button onclick="setDirection(1,0)">➡️</button>
- </div>
-
- <p class="small">PC: WASD oder Pfeiltasten. Handy: Pfeile antippen.</p>
- <p id="snakeStatus">Drücke Start, um zu spielen.</p>
+<section id="snake">
+<h2>🐍 Snake</h2>
+<p>Punkte: <b id="score">0</b></p>
+<canvas id="snakeCanvas" width="400" height="400"></canvas>
+<p style="text-align:center"><button onclick="startSnake()">Start / Neustart</button></p>
+<div class="controls">
+<span></span><button onclick="setDirection(0,-1)">⬆️</button><span></span>
+<button onclick="setDirection(-1,0)">⬅️</button>
+<button onclick="setDirection(0,1)">⬇️</button>
+<button onclick="setDirection(1,0)">➡️</button>
+</div>
+<p class="small">Steuerung: WASD, Pfeiltasten oder Handy-Buttons.</p>
+<p id="snakeStatus">Drücke Start.</p>
 </section>
 
 <!-- TIC TAC TOE -->
-<section id="ticPage">
- <h2>⭕ Tic-Tac-Toe</h2>
-
- <p>Wähle deinen Spielmodus:</p>
-
- <button onclick="setTicMode('1v1')">👥 1 gegen 1</button>
- <button onclick="setTicMode('bot')">🤖 Gegen Bot</button>
-
- <h3 id="ticModeLabel">Modus: 1 gegen 1</h3>
- <p id="ticStatus">Spieler X ist dran.</p>
-
- <div id="board"></div>
-
- <button onclick="resetTic()">🔄 Neues Spiel</button>
+<section id="tic">
+<h2>⭕ Tic-Tac-Toe</h2>
+<p>Wähle deinen Modus:</p>
+<button onclick="setTicMode('1v1')">👥 1 gegen 1</button>
+<button onclick="setTicMode('bot')">🤖 Gegen Bot</button>
+<h3 id="ticModeLabel">1 gegen 1</h3>
+<p id="ticStatus">Spieler X ist dran.</p>
+<div id="board"></div>
+<button onclick="resetTic()">🔄 Neues Spiel</button>
 </section>
 
 <!-- KLICK SPIEL -->
-<section id="clickPage">
- <h2>⚡ Klick-Spiel</h2>
- <p>Deine Klicks: <strong id="clickScore">0</strong></p>
-
- <button onclick="addClick()" style="font-size:22px;padding:25px">
-  KLICK MICH!
- </button>
-
- <p><button onclick="resetClick()">Zurücksetzen</button></p>
+<section id="click">
+<h2>⚡ Klick-Spiel</h2>
+<p>Deine Klicks: <b id="clickScore">0</b></p>
+<button onclick="addClick()" style="font-size:23px;padding:25px">KLICK MICH!</button>
+<p><button onclick="resetClick()">Zurücksetzen</button></p>
 </section>
 
 <!-- RANGLISTE -->
-<section id="rankPage">
- <h2>🏆 Rangliste</h2>
-
- <h3>Dein bester Snake-Rekord</h3>
- <p><strong id="personalBest">0</strong> Punkte</p>
-
- <h3>Top-Ergebnisse auf diesem Gerät</h3>
- <ol id="localLeaderboard"></ol>
-
- <p class="small">
- Diese Rangliste wird auf diesem Gerät gespeichert.
- Für eine gemeinsame Online-Rangliste für alle Spieler muss Firebase eingerichtet werden.
- </p>
+<section id="rank">
+<h2>🏆 Rangliste</h2>
+<h3>Dein bester Snake-Rekord</h3>
+<p><b id="personalBest">0</b> Punkte</p>
+<h3>Top-Ergebnisse auf diesem Gerät</h3>
+<ol id="localLeaderboard"></ol>
+<p class="small">Diese Rangliste wird lokal im Browser gespeichert. Für eine gemeinsame Online-Rangliste brauchst du eine Datenbank.</p>
 </section>
 
 <!-- YOUTUBE -->
-<section id="youtubePage">
- <h2>▶️ Mein YouTube-Kanal</h2>
- <div style="font-size:65px">▶️</div>
- <h3>Gleggmire</h3>
- <p>Schau auf meinem YouTube-Kanal vorbei!</p>
+<section id="youtube">
+<h2>▶️ Mein YouTube-Kanal</h2>
+<h3>Gleggmire</h3>
+<p>Schau auf meinem Kanal vorbei!</p>
+<a href="https://www.youtube.com/@gleggmire" target="_blank" rel="noopener noreferrer">
+<button>Meinen YouTube-Kanal öffnen</button>
+</a>
+</section>
 
- <a href="https://www.youtube.com/@gleggmire"
- target="_blank" rel="noopener noreferrer">
-  <button>Mein YouTube-Kanal</button>
- </a>
+<!-- LERNBEREICH -->
+<section id="learn">
+<h2>📚 Lernbereich Bayern</h2>
+<p>Lernen und üben für die 9. Klasse.</p>
+
+<div class="card">
+<label for="grade">Wähle deine Klasse:</label>
+<select id="grade" onchange="renderSubjects()">
+<option value="M9">M9 Bayern – Mittlere-Reife-Zug</option>
+<option value="9a">9a Bayern – 9. Klasse</option>
+</select>
+</div>
+
+<input id="lessonSearch" type="search" placeholder="Fach oder Thema suchen..." oninput="renderSubjects()" style="width:100%">
+
+<div class="grid" id="subjects"></div>
+
+<div id="lessonArea" class="hidden">
+<button onclick="backSubjects()">⬅️ Zurück zu den Fächern</button>
+<div id="lessonContent"></div>
+</div>
+
+<div class="card">
+<h3>⭐ Mein Lernfortschritt</h3>
+<p>Abgeschlossene Übungen: <b id="completedCount">0</b></p>
+<p>Gesammelte Lernpunkte: <b id="learningPoints">0</b></p>
+<button onclick="resetLearning()">Fortschritt zurücksetzen</button>
+</div>
 </section>
 
 </main>
 
-<footer>
- Sersggekspostbauer © 2026
-</footer>
+<footer>Sersggekspostbauer © 2026</footer>
 
 <script>
 
-// SEITEN-NAVIGATION
+// NAVIGATION
 function showPage(id){
- document.querySelectorAll("main section").forEach(section=>{
-  section.classList.remove("active");
- });
- document.getElementById(id).classList.add("active");
+document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
 }
 
-// ====================
-// SNAKE
-// ====================
-
+// ================= SNAKE =================
 const canvas=document.getElementById("snakeCanvas");
 const ctx=canvas.getContext("2d");
 const tile=20;
-
-let snake=[];
-let food={x:5,y:5};
-let dx=1,dy=0;
-let score=0;
-let running=false;
-let timer=null;
+let snake=[],food={x:5,y:5},dx=1,dy=0,score=0,running=false,timer=null;
 
 function makeFood(){
- food={
-  x:Math.floor(Math.random()*20),
-  y:Math.floor(Math.random()*20)
- };
-
- while(snake.some(p=>p.x===food.x&&p.y===food.y)){
-  food={
-   x:Math.floor(Math.random()*20),
-   y:Math.floor(Math.random()*20)
-  };
- }
+food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};
+while(snake.some(p=>p.x===food.x&&p.y===food.y)){
+food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)};
 }
-
+}
 function startSnake(){
- clearInterval(timer);
-
- snake=[
-  {x:10,y:10},
-  {x:9,y:10},
-  {x:8,y:10}
- ];
-
- dx=1;
- dy=0;
- score=0;
- running=true;
-
- document.getElementById("score").textContent=0;
- document.getElementById("snakeStatus").textContent="Viel Glück!";
-
- makeFood();
- drawSnake();
-
- timer=setInterval(moveSnake,120);
+clearInterval(timer);
+snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];
+dx=1;dy=0;score=0;running=true;
+document.getElementById("score").textContent=0;
+document.getElementById("snakeStatus").textContent="Viel Glück!";
+makeFood();drawSnake();
+timer=setInterval(moveSnake,120);
 }
-
 function setDirection(x,y){
- if(!running)return;
- if(x===-dx&&y===-dy)return;
-
- dx=x;
- dy=y;
+if(!running|| (x===-dx&&y===-dy))return;
+dx=x;dy=y;
 }
-
 function moveSnake(){
- const head={
-  x:snake[0].x+dx,
-  y:snake[0].y+dy
- };
-
- const eats=head.x===food.x&&head.y===food.y;
- const body=eats?snake:snake.slice(0,-1);
-
- if(
-  head.x<0||head.x>=20||
-  head.y<0||head.y>=20||
-  body.some(p=>p.x===head.x&&p.y===head.y)
- ){
-  endSnake();
-  return;
- }
-
- snake.unshift(head);
-
- if(eats){
-  score++;
-  document.getElementById("score").textContent=score;
-  makeFood();
- }else{
-  snake.pop();
- }
-
- drawSnake();
+let head={x:snake[0].x+dx,y:snake[0].y+dy};
+let eats=head.x===food.x&&head.y===food.y;
+let body=eats?snake:snake.slice(0,-1);
+if(head.x<0||head.x>=20||head.y<0||head.y>=20||body.some(p=>p.x===head.x&&p.y===head.y)){
+endSnake();return;
 }
-
+snake.unshift(head);
+if(eats){score++;document.getElementById("score").textContent=score;makeFood();}
+else snake.pop();
+drawSnake();
+}
 function drawSnake(){
- ctx.fillStyle="#080d16";
- ctx.fillRect(0,0,400,400);
-
- ctx.fillStyle="#ff5252";
- ctx.fillRect(food.x*tile,food.y*tile,tile-2,tile-2);
-
- snake.forEach((p,i)=>{
-  ctx.fillStyle=i===0?"#55d6ff":"#21bd83";
-  ctx.fillRect(p.x*tile,p.y*tile,tile-2,tile-2);
- });
-}
-
-function endSnake(){
- running=false;
- clearInterval(timer);
-
- document.getElementById("snakeStatus").textContent=
- "Game Over! Du hast "+score+" Punkte.";
-
- saveSnakeScore(score);
-}
-
-document.addEventListener("keydown",e=>{
- const keys={
-  ArrowUp:[0,-1],
-  KeyW:[0,-1],
-  ArrowDown:[0,1],
-  KeyS:[0,1],
-  ArrowLeft:[-1,0],
-  KeyA:[-1,0],
-  ArrowRight:[1,0],
-  KeyD:[1,0]
- };
-
- const direction=keys[e.code];
-
- if(direction&&document.getElementById("snakePage").classList.contains("active")){
-  e.preventDefault();
-  setDirection(...direction);
- }
+ctx.fillStyle="#080d16";ctx.fillRect(0,0,400,400);
+ctx.fillStyle="#ff5252";ctx.fillRect(food.x*tile,food.y*tile,18,18);
+snake.forEach((p,i)=>{
+ctx.fillStyle=i===0?"#55d6ff":"#21bd83";
+ctx.fillRect(p.x*tile,p.y*tile,18,18);
 });
-
+}
+function endSnake(){
+running=false;clearInterval(timer);
+document.getElementById("snakeStatus").textContent="Game Over! "+score+" Punkte.";
+saveSnakeScore(score);
+}
+document.addEventListener("keydown",e=>{
+const keys={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
+if(keys[e.code]&&document.getElementById("snake").classList.contains("active")){
+e.preventDefault();setDirection(...keys[e.code]);
+}
+});
 drawSnake();
 
-// ====================
-// TIC TAC TOE MIT BOT
-// ====================
-
-let cells=Array(9).fill("");
-let player="X";
-let ticOver=false;
-let ticMode="1v1";
-let botThinking=false;
-
-const wins=[
- [0,1,2],
- [3,4,5],
- [6,7,8],
- [0,3,6],
- [1,4,7],
- [2,5,8],
- [0,4,8],
- [2,4,6]
-];
+// ================= TIC TAC TOE =================
+let cells=Array(9).fill(""),player="X",ticOver=false,ticMode="1v1",botThinking=false;
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 
 function winner(board){
- for(const line of wins){
-  if(
-   board[line[0]]&&
-   board[line[0]]===board[line[1]]&&
-   board[line[1]]===board[line[2]]
-  ){
-   return board[line[0]];
-  }
- }
-
- return board.every(Boolean)?"draw":null;
+for(const line of wins){
+if(board[line[0]]&&board[line[0]]===board[line[1]]&&board[line[1]]===board[line[2]])return board[line[0]];
 }
-
+return board.every(Boolean)?"draw":null;
+}
 function drawTic(){
- const board=document.getElementById("board");
- board.innerHTML="";
-
- cells.forEach((value,i)=>{
-  const button=document.createElement("button");
-
-  button.className="cell";
-  button.textContent=value;
-
-  button.disabled=
-   !!value||
-   ticOver||
-   botThinking||
-   (ticMode==="bot"&&player==="O");
-
-  button.onclick=()=>ticMove(i);
-
-  board.appendChild(button);
- });
+let board=document.getElementById("board");board.innerHTML="";
+cells.forEach((v,i)=>{
+let b=document.createElement("button");b.className="cell";b.textContent=v;
+b.disabled=!!v||ticOver||botThinking||(ticMode==="bot"&&player==="O");
+b.onclick=()=>ticMove(i);board.appendChild(b);
+});
 }
-
 function setTicMode(mode){
- ticMode=mode;
-
- document.getElementById("ticModeLabel").textContent=
-  mode==="bot"?"Modus: Gegen Bot":"Modus: 1 gegen 1";
-
- resetTic();
+ticMode=mode;
+document.getElementById("ticModeLabel").textContent=mode==="bot"?"🤖 Gegen Bot":"👥 1 gegen 1";
+resetTic();
 }
-
 function checkTic(){
- const result=winner(cells);
-
- if(!result)return false;
-
- ticOver=true;
-
- if(result==="draw"){
-  document.getElementById("ticStatus").textContent="Unentschieden!";
- }else if(ticMode==="bot"){
-  document.getElementById("ticStatus").textContent=
-   result==="X"?"Du hast gewonnen! 🎉":"Der Bot hat gewonnen! 🤖";
- }else{
-  document.getElementById("ticStatus").textContent=
-   "Spieler "+result+" hat gewonnen!";
- }
-
- drawTic();
- return true;
+let result=winner(cells);if(!result)return false;
+ticOver=true;
+document.getElementById("ticStatus").textContent=result==="draw"?"Unentschieden!":
+ticMode==="bot"?(result==="X"?"Du hast gewonnen! 🎉":"Der Bot hat gewonnen! 🤖"):"Spieler "+result+" hat gewonnen!";
+drawTic();return true;
 }
-
 function ticMove(i){
- if(cells[i]||ticOver||botThinking)return;
- if(ticMode==="bot"&&player!=="X")return;
-
- cells[i]=player;
-
- if(checkTic())return;
-
- player=player==="X"?"O":"X";
-
- if(ticMode==="bot"){
-  botThinking=true;
-  document.getElementById("ticStatus").textContent="Bot überlegt ...";
-  drawTic();
-  setTimeout(makeBotMove,350);
- }else{
-  document.getElementById("ticStatus").textContent=
-   "Spieler "+player+" ist dran.";
-  drawTic();
- }
+if(cells[i]||ticOver||botThinking||(ticMode==="bot"&&player!=="X"))return;
+cells[i]=player;if(checkTic())return;
+player=player==="X"?"O":"X";
+if(ticMode==="bot"){
+botThinking=true;document.getElementById("ticStatus").textContent="Bot überlegt...";
+drawTic();setTimeout(makeBotMove,350);
+}else{
+document.getElementById("ticStatus").textContent="Spieler "+player+" ist dran.";drawTic();
 }
-
-// Minimax: Der Bot sucht den besten Zug.
+}
 function minimax(board,maximizing,depth){
- const result=winner(board);
-
- if(result==="O")return 10-depth;
- if(result==="X")return depth-10;
- if(result==="draw")return 0;
-
- let best=maximizing?-Infinity:Infinity;
-
- for(let i=0;i<9;i++){
-  if(!board[i]){
-   board[i]=maximizing?"O":"X";
-
-   const value=minimax(board,!maximizing,depth+1);
-
-   board[i]="";
-
-   best=maximizing?
-    Math.max(best,value):
-    Math.min(best,value);
-  }
- }
-
- return best;
+let result=winner(board);
+if(result==="O")return 10-depth;
+if(result==="X")return depth-10;
+if(result==="draw")return 0;
+let best=maximizing?-Infinity:Infinity;
+for(let i=0;i<9;i++){
+if(!board[i]){
+board[i]=maximizing?"O":"X";
+let value=minimax(board,!maximizing,depth+1);
+board[i]="";
+best=maximizing?Math.max(best,value):Math.min(best,value);
 }
-
+}
+return best;
+}
 function makeBotMove(){
- if(ticOver||ticMode!=="bot"){
-  botThinking=false;
-  return;
- }
-
- let best=-Infinity;
- let move=-1;
-
- for(let i=0;i<9;i++){
-  if(!cells[i]){
-   cells[i]="O";
-
-   const value=minimax(cells,false,0);
-
-   cells[i]="";
-
-   if(value>best){
-    best=value;
-    move=i;
-   }
-  }
- }
-
- if(move!==-1)cells[move]="O";
-
- botThinking=false;
-
- if(!checkTic()){
-  player="X";
-  document.getElementById("ticStatus").textContent="Du bist dran (X).";
- }
-
- drawTic();
+if(ticOver||ticMode!=="bot"){botThinking=false;return;}
+let best=-Infinity,move=-1;
+for(let i=0;i<9;i++){
+if(!cells[i]){
+cells[i]="O";let value=minimax(cells,false,0);cells[i]="";
+if(value>best){best=value;move=i;}
 }
-
+}
+if(move!==-1)cells[move]="O";
+botThinking=false;
+if(!checkTic()){
+player="X";document.getElementById("ticStatus").textContent="Du bist dran (X).";
+}
+drawTic();
+}
 function resetTic(){
- cells=Array(9).fill("");
- player="X";
- ticOver=false;
- botThinking=false;
-
- document.getElementById("ticStatus").textContent=
-  ticMode==="bot"?"Du bist dran (X).":"Spieler X ist dran.";
-
- drawTic();
+cells=Array(9).fill("");player="X";ticOver=false;botThinking=false;
+document.getElementById("ticStatus").textContent=ticMode==="bot"?"Du bist dran (X).":"Spieler X ist dran.";
+drawTic();
 }
-
 drawTic();
 
-// ====================
-// KLICK-SPIEL
-// ====================
-
+// ================= KLICK SPIEL =================
 let clickScore=0;
+function addClick(){clickScore++;document.getElementById("clickScore").textContent=clickScore;}
+function resetClick(){clickScore=0;document.getElementById("clickScore").textContent=0;}
 
-function addClick(){
- clickScore++;
- document.getElementById("clickScore").textContent=clickScore;
-}
-
-function resetClick(){
- clickScore=0;
- document.getElementById("clickScore").textContent=0;
-}
-
-// ====================
-// RANGLISTE
-// ====================
-
+// ================= RANGLISTE =================
 function saveSnakeScore(score){
- let scores=JSON.parse(localStorage.getItem("snakeScores")||"[]");
-
- scores.push(score);
- scores.sort((a,b)=>b-a);
- scores=scores.slice(0,10);
-
- localStorage.setItem("snakeScores",JSON.stringify(scores));
-
- updateLeaderboard();
+let scores=JSON.parse(localStorage.getItem("snakeScores")||"[]");
+scores.push(score);scores.sort((a,b)=>b-a);scores=scores.slice(0,10);
+localStorage.setItem("snakeScores",JSON.stringify(scores));updateLeaderboard();
 }
-
 function updateLeaderboard(){
- const scores=JSON.parse(localStorage.getItem("snakeScores")||"[]");
-
- document.getElementById("personalBest").textContent=scores[0]||0;
-
- const list=document.getElementById("localLeaderboard");
- list.innerHTML="";
-
- if(scores.length===0){
-  list.innerHTML="<li>Noch keine Ergebnisse.</li>";
-  return;
- }
-
- scores.forEach(score=>{
-  const li=document.createElement("li");
-  li.textContent=score+" Punkte";
-  list.appendChild(li);
- });
+let scores=JSON.parse(localStorage.getItem("snakeScores")||"[]");
+document.getElementById("personalBest").textContent=scores[0]||0;
+let list=document.getElementById("localLeaderboard");list.innerHTML="";
+if(!scores.length){list.innerHTML="<li>Noch keine Ergebnisse.</li>";return;}
+scores.forEach(score=>{let li=document.createElement("li");li.textContent=score+" Punkte";list.appendChild(li);});
 }
-
 updateLeaderboard();
 
-</script>
+// ================= LERNBEREICH =================
 
+// Diese Inhalte sind ein Lernstart mit Beispielen.
+// Die konkrete Stoffverteilung kann je nach Schule und Lehrkraft abweichen.
+
+const subjectsData={
+"Mathematik":[
+{
+title:"Prozentrechnung",
+summary:"Prozentrechnung beschreibt Anteile von einem Grundwert. Grundwert = Gesamtmenge, Prozentwert = Anteil, Prozentsatz = Anteil in Prozent.",
+example:"Beispiel: 20 % von 150 € = 0,20 × 150 € = 30 €.",
+questions:[
+{q:"Wie viel sind 25 % von 200?",a:["25","40","50","75"],correct:2,explain:"25 % ist ein Viertel. 200 ÷ 4 = 50."},
+{q:"Wie schreibt man 15 % als Dezimalzahl?",a:["1,5","0,15","0,015","15"],correct:1,explain:"15 % = 15 ÷ 100 = 0,15."}
+]
+},
+{
+title:"Lineare Funktionen",
+summary:"Eine lineare Funktion hat die Form y = m · x + b. m beschreibt die Steigung, b den Schnittpunkt mit der y-Achse.",
+example:"Bei y = 2x + 3 ist die Steigung 2 und der y-Achsenabschnitt 3.",
+questions:[
+{q:"Was ist bei y = 3x + 4 die Steigung?",a:["4","3","7","1"],correct:1,explain:"Die Zahl vor x ist die Steigung. Sie beträgt 3."},
+{q:"Wo schneidet y = 2x + 5 die y-Achse?",a:["2","5","7","0"],correct:1,explain:"Der konstante Wert 5 ist der y-Achsenabschnitt."}
+]
+},
+{
+title:"Gleichungen",
+summary:"Eine Gleichung löst man, indem man auf beiden Seiten dieselbe Rechenoperation ausführt.",
+example:"3x + 4 = 16. Erst 4 abziehen: 3x = 12. Dann durch 3 teilen: x = 4.",
+questions:[
+{q:"Löse: 2x + 6 = 14.",a:["2","3","4","5"],correct:2,explain:"2x = 8, also x = 4."}
+]
+}
+],
+"Deutsch":[
+{
+title:"Erörterung",
+summary:"Bei einer Erörterung setzt du dich mit einer Fragestellung auseinander. Du sammelst Argumente und begründest deine Meinung mit Beispielen.",
+example:"Ein Argument besteht aus Behauptung, Begründung und Beispiel.",
+questions:[
+{q:"Was gehört zu einem Argument?",a:["Nur eine Überschrift","Behauptung, Begründung und Beispiel","Nur ein Schluss","Nur eine Frage"],correct:1,explain:"Ein vollständiges Argument erklärt eine Behauptung und stützt sie mit einem Beispiel."}
+]
+},
+{
+title:"Kommasetzung",
+summary:"Kommas trennen unter anderem Nebensätze und Aufzählungen. Bei Nebensätzen steht vor dem Nebensatz normalerweise ein Komma.",
+example:"Ich bleibe zu Hause, weil ich lernen muss.",
+questions:[
+{q:"Wo steht das Komma? Ich lerne ___ weil morgen eine Prüfung ist.",a:["Vor weil","Nach weil","Kein Komma","Am Satzende"],correct:0,explain:"Der Nebensatz beginnt mit weil und wird durch ein Komma abgetrennt."}
+]
+},
+{
+title:"Textanalyse",
+summary:"Bei einer Textanalyse untersuchst du Inhalt, Aufbau, Sprache und Wirkung eines Textes. Belege deine Aussagen mit Textstellen.",
+example:"Du kannst sprachliche Mittel, Erzählperspektive und Wortwahl untersuchen.",
+questions:[
+{q:"Wozu dienen Textbelege?",a:["Zum Verzieren","Zum Belegen deiner Aussagen","Zum Verlängern","Zum Ersetzen der Analyse"],correct:1,explain:"Textbelege zeigen, worauf deine Analyse-Aussage beruht."}
+]
+}
+],
+"Englisch":[
+{
+title:"Simple Past",
+summary:"Das Simple Past beschreibt abgeschlossene Handlungen in der Vergangenheit. Regelmäßige Verben bekommen meist -ed; unregelmäßige Verben haben eigene Formen.",
+example:"I played football yesterday. / She went to school.",
+questions:[
+{q:"Was ist die Simple-Past-Form von go?",a:["goed","goes","went","going"],correct:2,explain:"Go ist unregelmäßig. Die Vergangenheitsform lautet went."}
+]
+},
+{
+title:"Present Perfect",
+summary:"Das Present Perfect wird mit have oder has und dem past participle gebildet.",
+example:"I have finished my homework. She has visited London.",
+questions:[
+{q:"Welche Form ist richtig?",a:["She have gone","She has gone","She gone","She is gone"],correct:1,explain:"Bei she verwendet man has + past participle."}
+]
+},
+{
+title:"If-clauses",
+summary:"If-Sätze beschreiben Bedingungen. Beim First Conditional steht im If-Satz Simple Present und im Hauptsatz will + Grundform.",
+example:"If it rains, I will stay at home.",
+questions:[
+{q:"Welche Form passt? If I study, I ___ pass.",a:["will","would have","am","was"],correct:0,explain:"Beim First Conditional steht im Hauptsatz will + Grundform."}
+]
+}
+],
+"Geschichte":[
+{
+title:"Industrialisierung",
+summary:"Die Industrialisierung veränderte Wirtschaft und Gesellschaft. Maschinen und Fabriken gewannen an Bedeutung. Viele Menschen zogen in Städte.",
+example:"Die Eisenbahn erleichterte den Transport von Menschen und Waren.",
+questions:[
+{q:"Was kennzeichnet die Industrialisierung?",a:["Weniger Maschinen","Fabrikarbeit und Maschinen","Nur Landwirtschaft","Keine Städte"],correct:1,explain:"Fabriken und Maschinen wurden zu wichtigen Merkmalen der Industrialisierung."}
+]
+},
+{
+title:"Weimarer Republik",
+summary:"Die Weimarer Republik war die erste parlamentarische Demokratie Deutschlands. Sie bestand von 1918/19 bis 1933 und hatte mit politischen und wirtschaftlichen Krisen zu kämpfen.",
+example:"Die Verfassung von 1919 legte die demokratische Ordnung fest.",
+questions:[
+{q:"Wann endete die Weimarer Republik?",a:["1918","1929","1933","1945"],correct:2,explain:"1933 wurde die demokratische Ordnung durch die nationalsozialistische Diktatur zerstört."}
+]
+}
+],
+"Geografie":[
+{
+title:"Globalisierung",
+summary:"Globalisierung bedeutet, dass Länder wirtschaftlich, politisch und kulturell stärker miteinander verbunden sind.",
+example:"Ein Smartphone kann aus Bauteilen hergestellt werden, die aus vielen Ländern kommen.",
+questions:[
+{q:"Was ist ein Beispiel für Globalisierung?",a:["Weltweiter Warenhandel","Nur lokaler Einkauf","Keine Kommunikation","Geschlossene Grenzen überall"],correct:0,explain:"Der weltweite Handel verbindet Unternehmen und Länder."}
+]
+},
+{
+title:"Klimazonen",
+summary:"Die Erde besitzt verschiedene Klimazonen. Sie unterscheiden sich unter anderem durch Temperatur und Niederschlag.",
+example:"In den Tropen ist es ganzjährig warm; in Polarregionen ist es sehr kalt.",
+questions:[
+{q:"Welche Zone ist typischerweise ganzjährig warm?",a:["Polarzone","Tropen","Subpolare Zone","Gemäßigte Zone"],correct:1,explain:"Die Tropen liegen rund um den Äquator und sind ganzjährig warm."}
+]
+}
+],
+"Biologie":[
+{
+title:"Genetik",
+summary:"Die DNA enthält Erbinformationen. Gene sind bestimmte Abschnitte der DNA.",
+example:"Die Erbinformation wird bei der Zellteilung weitergegeben.",
+questions:[
+{q:"Wo befindet sich bei menschlichen Zellen der größte Teil der DNA?",a:["Zellkern","Zellwand","Magen","Blutplasma"],correct:0,explain:"Der größte Teil der DNA befindet sich im Zellkern."}
+]
+},
+{
+title:"Ökosystem",
+summary:"Ein Ökosystem besteht aus Lebensraum und den darin lebenden Organismen sowie ihren Wechselwirkungen.",
+example:"Wald, See und Wiese sind Beispiele für Ökosysteme.",
+questions:[
+{q:"Was gehört zu einem Ökosystem?",a:["Nur Tiere","Lebensraum und Lebewesen","Nur Wasser","Nur Pflanzen"],correct:1,explain:"Ein Ökosystem umfasst biotische und abiotische Bestandteile."}
+]
+}
+],
+"Chemie":[
+{
+title:"Atombau",
+summary:"Ein Atom besteht aus Atomkern und Elektronenhülle. Im Kern befinden sich Protonen und Neutronen.",
+example:"Die Protonenzahl bestimmt, um welches chemische Element es sich handelt.",
+questions:[
+{q:"Welche Teilchen sind positiv geladen?",a:["Elektronen","Protonen","Neutronen","Alle gleich"],correct:1,explain:"Protonen tragen eine positive elektrische Ladung."}
+]
+},
+{
+title:"Chemische Reaktionen",
+summary:"Bei einer chemischen Reaktion werden Ausgangsstoffe in neue Stoffe umgewandelt. Atome werden neu angeordnet.",
+example:"Bei einer Verbrennung reagiert ein Stoff mit Sauerstoff.",
+questions:[
+{q:"Was entsteht bei einer chemischen Reaktion?",a:["Immer derselbe Stoff","Neue Stoffe","Keine Veränderung","Nur Wasser"],correct:1,explain:"Bei einer chemischen Reaktion entstehen Stoffe mit neuen Eigenschaften."}
+]
+}
+],
+"Physik":[
+{
+title:"Elektrischer Strom",
+summary:"Elektrischer Strom ist die gerichtete Bewegung elektrischer Ladungen. Die Stromstärke wird in Ampere gemessen.",
+example:"In einem einfachen Stromkreis fließt Strom, wenn der Stromkreis geschlossen ist.",
+questions:[
+{q:"In welcher Einheit misst man Stromstärke?",a:["Volt","Watt","Ampere","Meter"],correct:2,explain:"Die Einheit der Stromstärke ist Ampere (A)."}
+]
+},
+{
+title:"Kraft und Bewegung",
+summary:"Kräfte können Körper beschleunigen, abbremsen oder verformen.",
+example:"Eine Kraft wird in Newton gemessen.",
+questions:[
+{q:"In welcher Einheit wird Kraft gemessen?",a:["Joule","Newton","Watt","Volt"],correct:1,explain:"Die Einheit der Kraft ist Newton (N)."}
+]
+}
+],
+"Wirtschaft und Beruf":[
+{
+title:"Bewerbung",
+summary:"Eine Bewerbung besteht häufig aus Anschreiben, Lebenslauf und Anlagen. Sie soll zeigen, warum du für eine Stelle geeignet bist.",
+example:"Ein Lebenslauf enthält persönliche Kontaktdaten, Schulbildung und praktische Erfahrungen.",
+questions:[
+{q:"Was gehört typischerweise in einen Lebenslauf?",a:["Schulbildung","Passwörter","Private Chats","Spielstände"],correct:0,explain:"Schulbildung ist ein wichtiger Bestandteil des Lebenslaufs."}
+]
+},
+{
+title:"Verbraucher und Verträge",
+summary:"Verträge begründen Rechte und Pflichten. Vor einem Vertragsabschluss sollte man Preise, Laufzeit und Bedingungen prüfen.",
+example:"Bei einem Handyvertrag sind monatliche Kosten und Vertragslaufzeit wichtig.",
+questions:[
+{q:"Was sollte man vor einem Vertragsabschluss prüfen?",a:["Nur die Farbe","Kosten und Laufzeit","Nur die Werbung","Nichts"],correct:1,explain:"Kosten und Laufzeit gehören zu den wichtigen Vertragsbedingungen."}
+]
+}
+],
+"Politik und Gesellschaft":[
+{
+title:"Demokratie",
+summary:"In einer Demokratie können Bürgerinnen und Bürger politisch mitbestimmen. Wahlen und Grundrechte sind wichtige Bestandteile.",
+example:"Bei einer Wahl können Wahlberechtigte ihre Stimme abgeben.",
+questions:[
+{q:"Was ist ein Merkmal einer Demokratie?",a:["Freie Wahlen","Keine Grundrechte","Nur eine Meinung","Keine Mitbestimmung"],correct:0,explain:"Freie Wahlen sind ein wichtiges demokratisches Prinzip."}
+]
+}
+],
+"Informatik":[
+{
+title:"Algorithmen",
+summary:"Ein Algorithmus ist eine eindeutige Schrittfolge zur Lösung eines Problems.",
+example:"Ein Rezept kann als Algorithmus verstanden werden: Es beschreibt einzelne Schritte.",
+questions:[
+{q:"Was beschreibt ein Algorithmus?",a:["Eine Schrittfolge","Ein Zufall","Ein Bild","Eine Farbe"],correct:0,explain:"Ein Algorithmus beschreibt geordnete Schritte zur Lösung einer Aufgabe."}
+]
+}
+]
+};
+
+let activeSubject="";
+let learningPoints=Number(localStorage.getItem("learningPoints")||0);
+let completed=JSON.parse(localStorage.getItem("completedLessons")||"[]");
+
+function updateLearningStats(){
+document.getElementById("learningPoints").textContent=learningPoints;
+document.getElementById("completedCount").textContent=completed.length;
+}
+
+function renderSubjects(){
+const query=document.getElementById("lessonSearch").value.toLowerCase();
+const grade=document.getElementById("grade").value;
+const container=document.getElementById("subjects");
+container.innerHTML="";
+document.getElementById("lessonArea").classList.add("hidden");
+container.classList.remove("hidden");
+
+Object.keys(subjectsData).forEach(subject=>{
+const topics=subjectsData[subject].filter(t=>(subject+" "+t.title+" "+t.summary).toLowerCase().includes(query));
+if(!topics.length)return;
+
+const card=document.createElement("div");
+card.className="subject";
+card.innerHTML="<h3>"+subject+"</h3><p>"+topics.length+" Lernbereiche</p>";
+const b=document.createElement("button");
+b.textContent="Fach öffnen";
+b.onclick=()=>openSubject(subject,grade);
+card.appendChild(b);
+container.appendChild(card);
+});
+if(!container.children.length)container.innerHTML="<p>Kein Fach gefunden.</p>";
+}
+
+function openSubject(subject,grade){
+activeSubject=subject;
+document.getElementById("subjects").classList.add("hidden");
+document.getElementById("lessonArea").classList.remove("hidden");
+const content=document.getElementById("lessonContent");
+content.innerHTML="<h2>"+subject+" – "+grade+" Bayern</h2>";
+subjectsData[subject].forEach((topic,index)=>{
+const div=document.createElement("div");
+div.className="lesson";
+div.innerHTML="<h3>"+topic.title+"</h3><p>"+topic.summary+"</p><p><b>Beispiel:</b> "+topic.example+"</p>";
+const b=document.createElement("button");
+b.textContent="Übung starten";
+b.onclick=()=>startExercise(subject,index,grade);
+div.appendChild(b);
+content.appendChild(div);
+});
+}
+
+function backSubjects(){
+document.getElementById("lessonArea").classList.add("hidden");
+document.getElementById("subjects").classList.remove("hidden");
+renderSubjects();
+}
+
+function startExercise(subject,index,grade){
+const topic=subjectsData[subject][index];
+const content=document.getElementById("lessonContent");
+content.innerHTML="<h2>"+topic.title+"</h2><p>"+topic.summary+"</p>";
+let questionIndex=0,points=0;
+
+function showQuestion(){
+if(questionIndex>=topic.questions.length){
+learningPoints+=points;
+if(!completed.includes(grade+"-"+subject+"-"+index)){
+completed.push(grade+"-"+subject+"-"+index);
+}
+localStorage.setItem("learningPoints",learningPoints);
+localStorage.setItem("completedLessons",JSON.stringify(completed));
+updateLearningStats();
+content.innerHTML="<h2>🎉 Übung beendet!</h2><p>Du hast "+points+" Punkte gesammelt.</p><button id='backExercise'>Zurück zum Fach</button>";
+document.getElementById("backExercise").onclick=()=>openSubject(subject,grade);
+return;
+}
+const q=topic.questions[questionIndex];
+content.innerHTML="<h2>"+topic.title+"</h2><p>Frage "+(questionIndex+1)+" von "+topic.questions.length+"</p><h3>"+q.q+"</h3>";
+q.a.forEach((answer,i)=>{
+const b=document.createElement("button");
+b.className="answer";
+b.textContent=String.fromCharCode(65+i)+": "+answer;
+b.onclick=()=>{
+if(i===q.correct){
+points+=10;
+content.innerHTML="<h3>✅ Richtig! +10 Punkte</h3><p>"+q.explain+"</p>";
+}else{
+content.innerHTML="<h3>❌ Leider falsch.</h3><p>"+q.explain+"</p>";
+}
+const next=document.createElement("button");
+next.textContent="Weiter";
+next.onclick=()=>{questionIndex++;showQuestion();};
+content.appendChild(next);
+};
+content.appendChild(b);
+});
+}
+showQuestion();
+}
+
+function resetLearning(){
+if(!confirm("Möchtest du deinen Lernfortschritt wirklich löschen?"))return;
+learningPoints=0;completed=[];
+localStorage.removeItem("learningPoints");
+localStorage.removeItem("completedLessons");
+updateLearningStats();
+}
+
+renderSubjects();
+updateLearningStats();
+
+</script>
 </body>
 </html>
