@@ -1,1 +1,186 @@
 
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sersggekspostbauer</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #202124;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #171717;
+  padding: 18px;
+  font-size: 23px;
+  font-weight: bold;
+  border-bottom: 1px solid #444;
+}
+
+main {
+  max-width: 850px;
+  margin: 60px auto;
+  padding: 20px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 38px;
+  margin-bottom: 35px;
+}
+
+.search {
+  display: flex;
+  background: #303134;
+  border: 1px solid #555;
+  border-radius: 30px;
+  padding: 10px;
+  margin: 15px 0;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 16px;
+  padding: 8px;
+}
+
+button {
+  background: #4285f4;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 12px 20px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2b6fd1;
+}
+
+h2 {
+  margin-top: 55px;
+}
+
+.video {
+  background: #303134;
+  padding: 22px;
+  margin: 15px 0;
+  border-radius: 15px;
+}
+
+.video button {
+  background: #e62117;
+}
+
+.small {
+  color: #aaa;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+🌐 Sersggekspostbauer
+</header>
+
+<main>
+
+<h1>Google</h1>
+<p>Willkommen bei deinem eigenen Browser!</p>
+
+<form class="search"
+action="https://www.google.com/search"
+method="GET">
+
+<input name="q"
+placeholder="Google durchsuchen..."
+required>
+
+<button type="submit">Suchen</button>
+</form>
+
+<h2>🌍 Webseite öffnen</h2>
+
+<form class="search"
+onsubmit="openWebsite(event)">
+
+<input id="address"
+placeholder="www.google.com"
+required>
+
+<button type="submit">Öffnen</button>
+</form>
+
+<h2>🎬 Gleggmire Videos</h2>
+
+<div class="video">
+  <h3>Gleggmire auf YouTube</h3>
+  <p>Finde Videos von Gleggmire.</p>
+  <button onclick="searchYouTube()">
+    ▶ Videos ansehen
+  </button>
+</div>
+
+<div class="video">
+  <h3>Gleggmire Videos bei Google</h3>
+  <p>Suche nach weiteren Videos.</p>
+  <button onclick="searchGoogleVideos()">
+    Google Videos öffnen
+  </button>
+</div>
+
+<p class="small">
+Sersggekspostbauer – Dein eigener Browser
+</p>
+
+</main>
+
+<script>
+function openWebsite(event) {
+  event.preventDefault();
+
+  let address = document.getElementById("address").value.trim();
+
+  if (!address.startsWith("http://") &&
+      !address.startsWith("https://")) {
+    address = "https://" + address;
+  }
+
+  window.open(address, "_blank");
+}
+
+function searchYouTube() {
+  window.open(
+    "https://www.youtube.com/results?search_query=Gleggmire",
+    "_blank"
+  );
+}
+
+function searchGoogleVideos() {
+  window.open(
+    "https://www.google.com/search?tbm=vid&q=Gleggmire",
+    "_blank"
+  );
+}
+</script>
+
+</body>
+</html>
+
