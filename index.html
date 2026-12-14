@@ -3,182 +3,417 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sersggekspostbauer</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing:border-box; }
 
 body {
-  margin: 0;
-  background: #202124;
-  color: white;
-  font-family: Arial, sans-serif;
+  margin:0;
+  background:#151923;
+  color:white;
+  font-family:Arial,sans-serif;
 }
 
 header {
-  background: #171717;
-  padding: 18px;
-  font-size: 23px;
-  font-weight: bold;
-  border-bottom: 1px solid #444;
+  background:#101522;
+  padding:20px;
+  font-size:24px;
+  font-weight:bold;
 }
 
-main {
-  max-width: 850px;
-  margin: 60px auto;
-  padding: 20px;
-  text-align: center;
-}
-
-h1 {
-  font-size: 38px;
-  margin-bottom: 35px;
-}
-
-.search {
-  display: flex;
-  background: #303134;
-  border: 1px solid #555;
-  border-radius: 30px;
-  padding: 10px;
-  margin: 15px 0;
-}
-
-input {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  border: none;
-  outline: none;
-  color: white;
-  font-size: 16px;
-  padding: 8px;
+nav {
+  display:flex;
+  gap:8px;
+  padding:12px;
+  background:#202a3b;
+  flex-wrap:wrap;
 }
 
 button {
-  background: #4285f4;
-  color: white;
-  border: none;
-  border-radius: 20px;
-  padding: 12px 20px;
-  font-size: 15px;
-  cursor: pointer;
+  background:#3478ed;
+  color:white;
+  border:0;
+  padding:12px 18px;
+  border-radius:9px;
+  cursor:pointer;
+  font-size:15px;
 }
 
-button:hover {
-  background: #2b6fd1;
+button:hover { background:#205ac0; }
+
+nav button { flex:1; }
+
+main {
+  max-width:900px;
+  margin:auto;
+  padding:20px;
 }
 
-h2 {
-  margin-top: 55px;
+.page { display:none; }
+.page.active { display:block; }
+
+input {
+  padding:14px;
+  border:1px solid #536078;
+  border-radius:12px;
+  background:#252e40;
+  color:white;
+  font-size:16px;
+  width:100%;
+  margin:10px 0;
 }
 
-.video {
-  background: #303134;
-  padding: 22px;
-  margin: 15px 0;
-  border-radius: 15px;
+.card {
+  background:#242e40;
+  border:1px solid #39465e;
+  border-radius:14px;
+  padding:18px;
+  margin:12px 0;
 }
 
-.video button {
-  background: #e62117;
+.games {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:12px;
 }
 
-.small {
-  color: #aaa;
-  font-size: 13px;
+.game {
+  background:#242e40;
+  border:1px solid #39465e;
+  border-radius:14px;
+  padding:18px 10px;
+  text-align:center;
 }
+
+.game button { width:100%; }
+
+h1 { font-size:30px; }
+h2 { color:#82b5ff; }
+
+.small { color:#aab5c8; }
+
+#snake {
+  background:#080d16;
+  border:3px solid #536078;
+  width:100%;
+  max-width:400px;
+  display:block;
+  margin:15px auto;
+  border-radius:10px;
+}
+
+.center { text-align:center; }
+
+.ttt {
+  display:grid;
+  grid-template-columns:repeat(3,80px);
+  justify-content:center;
+  gap:5px;
+  margin:20px;
+}
+
+.ttt button {
+  height:80px;
+  font-size:30px;
+  background:#34445f;
+}
+
+#score { font-size:30px; }
 </style>
 </head>
 
 <body>
 
-<header>
-🌐 Sersggekspostbauer
-</header>
+<header>🌐 Sersggekspostbauer</header>
+
+<nav>
+<button onclick="showPage('home')">🏠 Start</button>
+<button onclick="showPage('games')">🎮 Games</button>
+<button onclick="showPage('videos')">🎬 Videos</button>
+</nav>
 
 <main>
 
+<!-- STARTSEITE -->
+<section id="home" class="page active">
 <h1>Google</h1>
 <p>Willkommen bei deinem eigenen Browser!</p>
 
-<form class="search"
-action="https://www.google.com/search"
-method="GET">
-
-<input name="q"
-placeholder="Google durchsuchen..."
-required>
-
-<button type="submit">Suchen</button>
+<form action="https://www.google.com/search">
+<input name="q" placeholder="Google durchsuchen..." required>
+<button type="submit">Google suchen</button>
 </form>
 
-<h2>🌍 Webseite öffnen</h2>
+<div class="card">
+<h2>🎮 Gaming-Bereich</h2>
+<p>Entdecke deine Spiele!</p>
+<button onclick="showPage('games')">Spiele entdecken</button>
+</div>
 
-<form class="search"
-onsubmit="openWebsite(event)">
-
-<input id="address"
-placeholder="www.google.com"
-required>
-
-<button type="submit">Öffnen</button>
-</form>
-
+<div class="card">
 <h2>🎬 Gleggmire Videos</h2>
+<button onclick="showPage('videos')">Videos ansehen</button>
+</div>
+</section>
 
-<div class="video">
-  <h3>Gleggmire auf YouTube</h3>
-  <p>Finde Videos von Gleggmire.</p>
-  <button onclick="searchYouTube()">
-    ▶ Videos ansehen
-  </button>
+<!-- GAMES -->
+<section id="games" class="page">
+<h1>🎮 Games</h1>
+<p>Wähle dein Spiel aus!</p>
+
+<div class="games">
+
+<div class="game">
+<h2>🐍 Snake</h2>
+<p>Spiele Snake direkt hier.</p>
+<button onclick="showPage('snakePage')">Spielen</button>
 </div>
 
-<div class="video">
-  <h3>Gleggmire Videos bei Google</h3>
-  <p>Suche nach weiteren Videos.</p>
-  <button onclick="searchGoogleVideos()">
-    Google Videos öffnen
-  </button>
+<div class="game">
+<h2>⭕ Tic-Tac-Toe</h2>
+<p>Spiele gegen einen Freund.</p>
+<button onclick="showPage('tttPage')">Spielen</button>
 </div>
 
-<p class="small">
-Sersggekspostbauer – Dein eigener Browser
-</p>
+<div class="game">
+<h2>🖱️ Klicker</h2>
+<p>Sammle möglichst viele Punkte.</p>
+<button onclick="showPage('clickPage')">Spielen</button>
+</div>
+
+<div class="game">
+<h2>🧱 Minecraft</h2>
+<p>Baue deine eigene Welt.</p>
+<button onclick="window.open('https://classic.minecraft.net/','_blank')">Öffnen</button>
+</div>
+
+<div class="game">
+<h2>🎮 Roblox</h2>
+<p>Entdecke Roblox-Spiele.</p>
+<button onclick="window.open('https://www.roblox.com/','_blank')">Öffnen</button>
+</div>
+
+<div class="game">
+<h2>🌍 Mehr Spiele</h2>
+<p>Entdecke weitere Spiele.</p>
+<button onclick="window.open('https://www.crazygames.com/','_blank')">Öffnen</button>
+</div>
+
+</div>
+</section>
+
+<!-- SNAKE -->
+<section id="snakePage" class="page center">
+<h1>🐍 Snake</h1>
+<p>Punkte: <span id="snakeScore">0</span></p>
+<canvas id="snake" width="320" height="320"></canvas>
+<button onclick="startSnake()">Neustart</button>
+
+<div style="margin-top:15px">
+<button onclick="changeDir(0,-1)">⬆️</button><br>
+<button onclick="changeDir(-1,0)">⬅️</button>
+<button onclick="changeDir(0,1)">⬇️</button>
+<button onclick="changeDir(1,0)">➡️</button>
+</div>
+<button onclick="showPage('games')">Zurück zu Games</button>
+</section>
+
+<!-- TIC TAC TOE -->
+<section id="tttPage" class="page center">
+<h1>⭕ Tic-Tac-Toe</h1>
+<p id="tttStatus">Spieler X ist dran!</p>
+<div class="ttt" id="board"></div>
+<button onclick="resetTTT()">Neustart</button>
+<br><br>
+<button onclick="showPage('games')">Zurück zu Games</button>
+</section>
+
+<!-- CLICKER -->
+<section id="clickPage" class="page center">
+<h1>🖱️ Klicker</h1>
+<p>Wie viele Punkte schaffst du?</p>
+<p id="score">0</p>
+<button onclick="addPoint()" style="font-size:25px;padding:25px">
+KLICK MICH!
+</button>
+<br><br>
+<button onclick="resetClicker()">Neustart</button>
+<br><br>
+<button onclick="showPage('games')">Zurück zu Games</button>
+</section>
+
+<!-- VIDEOS -->
+<section id="videos" class="page">
+<h1>🎬 Gleggmire Videos</h1>
+<div class="card">
+<h2>YouTube</h2>
+<button onclick="window.open('https://www.youtube.com/results?search_query=Gleggmire','_blank')">
+Gleggmire auf YouTube
+</button>
+</div>
+<div class="card">
+<h2>Google Videos</h2>
+<button onclick="window.open('https://www.google.com/search?tbm=vid&q=Gleggmire','_blank')">
+Gleggmire Videos suchen
+</button>
+</div>
+</section>
 
 </main>
 
 <script>
-function openWebsite(event) {
-  event.preventDefault();
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
 
-  let address = document.getElementById("address").value.trim();
+  if(id === 'snakePage') startSnake();
+  if(id === 'tttPage') resetTTT();
+}
 
-  if (!address.startsWith("http://") &&
-      !address.startsWith("https://")) {
-    address = "https://" + address;
+// CLICKER
+let points = 0;
+
+function addPoint() {
+  points++;
+  document.getElementById('score').textContent = points;
+}
+
+function resetClicker() {
+  points = 0;
+  document.getElementById('score').textContent = 0;
+}
+
+// TIC TAC TOE
+let cells = Array(9).fill('');
+let player = 'X';
+let finished = false;
+
+function drawTTT() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+
+  cells.forEach((value,i) => {
+    let b = document.createElement('button');
+    b.textContent = value;
+    b.onclick = () => playTTT(i);
+    board.appendChild(b);
+  });
+}
+
+function playTTT(i) {
+  if(cells[i] || finished) return;
+
+  cells[i] = player;
+  drawTTT();
+
+  const wins = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  if(wins.some(w => w.every(n => cells[n] === player))) {
+    document.getElementById('tttStatus').textContent =
+      'Spieler ' + player + ' hat gewonnen!';
+    finished = true;
+    return;
   }
 
-  window.open(address, "_blank");
+  if(cells.every(x => x)) {
+    document.getElementById('tttStatus').textContent = 'Unentschieden!';
+    finished = true;
+    return;
+  }
+
+  player = player === 'X' ? 'O' : 'X';
+  document.getElementById('tttStatus').textContent =
+    'Spieler ' + player + ' ist dran!';
 }
 
-function searchYouTube() {
-  window.open(
-    "https://www.youtube.com/results?search_query=Gleggmire",
-    "_blank"
-  );
+function resetTTT() {
+  cells = Array(9).fill('');
+  player = 'X';
+  finished = false;
+  document.getElementById('tttStatus').textContent = 'Spieler X ist dran!';
+  drawTTT();
 }
 
-function searchGoogleVideos() {
-  window.open(
-    "https://www.google.com/search?tbm=vid&q=Gleggmire",
-    "_blank"
-  );
+// SNAKE
+const canvas = document.getElementById('snake');
+const ctx = canvas.getContext('2d');
+let snake, food, dx, dy, snakePoints, snakeTimer;
+
+function startSnake() {
+  clearInterval(snakeTimer);
+  snake = [{x:160,y:160}];
+  food = {x:80,y:80};
+  dx = 20;
+  dy = 0;
+  snakePoints = 0;
+  document.getElementById('snakeScore').textContent = 0;
+  drawSnake();
+  snakeTimer = setInterval(moveSnake,130);
 }
+
+function changeDir(x,y) {
+  if(x === -dx && y === -dy) return;
+  dx = x;
+  dy = y;
+}
+
+function moveSnake() {
+  const head = {
+    x: snake[0].x + dx,
+    y: snake[0].y + dy
+  };
+
+  if(head.x < 0 || head.x >= 320 ||
+     head.y < 0 || head.y >= 320 ||
+     snake.some((s,i) => i > 0 && s.x === head.x && s.y === head.y)) {
+    clearInterval(snakeTimer);
+    alert('Game Over! Punkte: ' + snakePoints);
+    return;
+  }
+
+  snake.unshift(head);
+
+  if(head.x === food.x && head.y === food.y) {
+    snakePoints++;
+    document.getElementById('snakeScore').textContent = snakePoints;
+    food = {
+      x: Math.floor(Math.random()*16)*20,
+      y: Math.floor(Math.random()*16)*20
+    };
+  } else {
+    snake.pop();
+  }
+
+  drawSnake();
+}
+
+function drawSnake() {
+  ctx.fillStyle = '#080d16';
+  ctx.fillRect(0,0,320,320);
+
+  ctx.fillStyle = '#ffcc33';
+  ctx.fillRect(food.x,food.y,18,18);
+
+  ctx.fillStyle = '#38d879';
+  snake.forEach(s => ctx.fillRect(s.x,s.y,18,18));
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'ArrowUp') changeDir(0,-20);
+  if(e.key === 'ArrowDown') changeDir(0,20);
+  if(e.key === 'ArrowLeft') changeDir(-20,0);
+  if(e.key === 'ArrowRight') changeDir(20,0);
+});
+
+startSnake();
 </script>
 
 </body>
